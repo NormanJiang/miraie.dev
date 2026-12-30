@@ -1,14 +1,17 @@
 ---
 title: 我的 PTE 复盘：把表达稳定下来，把时间留给检查
 summary: 总分 86/90、口语 90。回看模考后的提醒，整理流利表达、笔记节奏、写作检查与时间分配。
-category: english
+category: language-learning
+cover: /images/projects/pte-cover.png
+coverAlt: "培生 PTE 考试标志"
+coverFit: contain
 publishedAt: '2025-08-12'
 updatedAt: '2026-11-16'
 draft: false
 ---
 我的 PTE 归档首页写着 86/90，Speaking 90。再往下看，最醒目的不是某个复杂模板，而是我反复提醒自己的几件事：别冒险用不熟的句式，控制时间，拼写和语法要检查，听和写要找到节奏。这些提醒比一份“万能技巧”更能说明我当时在练什么。
 
-![PTE 总分86/90；阅读84/90、听力85/90、口语90/90、写作81/90的成绩图](/images/notes/pte-review-zh.svg)
+![PTE 总分86/90；阅读84/90、听力85/90、口语90/90、写作81/90的成绩图](/images/projects/pte-review-zh.svg)
 
 根据归档记录与本人补充信息重绘：总分 86/90，阅读 84/90、听力 85/90、口语 90/90、写作 81/90。
 

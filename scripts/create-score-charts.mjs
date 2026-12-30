@@ -10,19 +10,8 @@ const labels = {
     n2: ["MY STUDY RECORD", "Language knowledge", "Reading", "Listening"],
     pte: ["OVERALL · MY RECORD", "Reading", "Listening", "Speaking", "Writing"],
   },
-  ja: {
-    rank: "受験者のパーセンタイル順位",
-    n2: ["個人の学習記録", "言語知識", "読解", "聴解"],
-    pte: [
-      "総合 · 個人の学習記録",
-      "リーディング",
-      "リスニング",
-      "スピーキング",
-      "ライティング",
-    ],
-  },
 };
-await fs.mkdir("public/images/notes", { recursive: true });
+await fs.mkdir("public/images/projects", { recursive: true });
 for (const [language, copy] of Object.entries(labels)) {
   for (const type of ["n2", "pte"]) {
     const isN2 = type === "n2";
@@ -39,9 +28,9 @@ for (const [language, copy] of Object.entries(labels)) {
       .join("");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img"><rect width="960" height="360" rx="24" fill="#252831"/><circle cx="80" cy="325" r="140" fill="${colors[0]}" opacity=".05"/><g font-family="Arial, sans-serif" font-weight="700"><text x="45" y="64" fill="${colors[0]}" font-size="19" letter-spacing="2">${isN2 ? "JLPT N2" : "PTE"}</text><text x="45" y="145" fill="#fff" font-size="70">${isN2 ? "159" : "86"}<tspan font-size="28" fill="#aeb4c3">/${isN2 ? "180" : "90"}</tspan></text><text x="45" y="195" fill="#b7bdcb" font-size="18">${copy[type][0]}</text>${isN2 ? `<text x="45" y="260" fill="#b7bdcb" font-size="16">${copy.rank}</text><text x="45" y="309" fill="#97bbf5" font-size="38">98.3%</text>` : ""}${bars}</g></svg>`;
     await fs.writeFile(
-      `public/images/notes/${isN2 ? "jlpt-n2-review" : "pte-review"}-${language}.svg`,
+      `public/images/projects/${isN2 ? "jlpt-n2-review" : "pte-review"}-${language}.svg`,
       svg,
     );
   }
 }
-console.log("Created six localized score charts from the archived scores.");
+console.log("Created four localized score charts from the archived scores.");

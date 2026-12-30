@@ -25,7 +25,7 @@ export default function MarkdownBody({ copy, language, t }) {
   return (
     <>
       {copy.language !== language && (
-        <p className="note-scope">{t("Translation pending")}</p>
+        <p className="translation-notice">{t("Translation pending")}</p>
       )}
       {result.path !== copy.path ? (
         <p role="status">{t("Loading article")}</p>

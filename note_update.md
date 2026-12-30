@@ -1,116 +1,94 @@
-# 不写代码，自己更新笔记与博客
+# 更新博客和项目
 
-现在文章已经改为 **Markdown 文件**。你日常只需要修改 `content` 文件夹和 `public/images`，不必改 JavaScript。
+## 用 update 交稿
 
-## 1. 先认识文件在哪里
+1. 在 `update` 里复制 [文章模板](<update/(不要清理)文章模板.md>)，改成自己的文件名。博客和项目共用这份模板。
+2. 用中文填写必填项，写好正文。选填项可以留空。配图与稿件放在一起。
+3. 写好后告诉我文件名。我会按分类整理成网站需要的格式，移除编辑备注，检查预览，再将稿件归入 `content/blog` 或 `content/projects`。
+
+放进 `update` 的稿件不会自动发布。这里的「上线」指更新本地网站、构建并预览。对外发布需要另行说明。
+
+## 1. 先找到要改的文件
 
 ```text
 MYPAGE/
+├─ update/                          交稿用的 Markdown 和配图
 ├─ content/
-│  ├─ notes/                     笔记
-│  │  ├─ jlpt-n2-review/
-│  │  │  ├─ zh.md                中文版
-│  │  │  ├─ en.md                英文版
-│  │  │  └─ ja.md                日文版
-│  │  └─ pte-review/             同样有三个语言文件
-│  ├─ blog/                      博客
+│  ├─ blog/                         博客
 │  │  ├─ a-place-on-the-web/zh.md
 │  │  ├─ learning-in-public/zh.md
 │  │  ├─ small-details/zh.md
 │  │  └─ slow-weekend/zh.md
-│  └─ projects/                  项目介绍，也已迁移为 Markdown
-├─ public/images/                图片文件
-├─ src/                          页面程序，写文章时不用动
-└─ note_update.md                这份说明
+│  └─ projects/                     项目记录
+│     ├─ jlpt-n2-review/
+│     │  ├─ zh.md
+│     │  └─ en.md
+│     └─ pte-review/
+│        ├─ zh.md
+│        └─ en.md
+├─ public/images/projects/          项目配图和成绩图
+├─ preview.bat                      打开本地构建预览
+└─ note_update.md                   这份说明
 ```
 
-一个文件夹代表一篇文章，里面的 `zh.md`、`en.md`、`ja.md` 是同一篇文章的不同语言。
+每个文件夹对应一篇文章，`zh.md` 是中文，`en.md` 是英文。只写其中一种语言也可以。
 
-当前迁移了：2 篇笔记 × 3 种语言、4 篇中文博客、3 篇中文项目介绍，共 **13 个 Markdown 文件**。原有博客和项目没有完整翻译，仍保留原文。图片、成绩看板和文末来源链接也都保留了。
+## 2. 修改已有内容
 
-## 2. 修改已有文章：最常用的操作
+例如，要修改 PTE 中文复盘，打开 [content/projects/pte-review/zh.md](content/projects/pte-review/zh.md)。修改正文后按 **Ctrl + S** 保存。如果更新了开头的 `updatedAt`，记得把同一文件夹里的英文版日期改成相同的值。
 
-例如要修改 PTE 中文笔记：
+在 VS Code 中按 **Ctrl + Shift + V** 可以预览 Markdown。要看网站里的实际排版，请按第 8 节操作。每次构建都会重新生成 `dist`，请在 `content` 里改原文。
 
-1. 在 VS Code 左侧展开 `content → notes → pte-review`。
-2. 打开 `zh.md`。
-3. 修改下面的正文，按 **Ctrl + S** 保存。
-4. 若要标记为最近更新，把文件开头的 `updatedAt` 改成今天的日期，例如 `"2026-11-17"`。这篇文章的其他语言文件也改为相同日期。
-5. 在浏览器检查效果，具体启动方法见第 8 节。
+## 3. 向「语言学习」或「模型与MMD」添加项目
 
-VS Code 中按 **Ctrl + Shift + V** 可以预览 Markdown 排版。这个预览不包含网站的导航、字体和配色；网站最终效果以浏览器为准。
+首页和项目页都会显示这两个板块。项目会按发布日期从新到旧排列。
 
-**不要编辑 `dist`**：这是构建生成的结果，下次构建会被覆盖。
+| 项目板块 | `category` | 板块地址 |
+| --- | --- | --- |
+| 语言学习 | `language-learning` | `#/projects/language-learning` |
+| 模型与MMD | `models-mmd` | `#/projects/models-mmd` |
 
-## 3. 新增一篇笔记
-
-### 第一步：建立文章文件夹
-
-在 `content/notes` 下新建文件夹，例如 `english-speaking-practice`，再在里面新建 `zh.md`。
-
-文件夹名称只用小写英文字母、数字、短横线，不用空格和中文。这个名字也是网址的一部分：`#/note/english-speaking-practice`。发表后尽量不要改文件夹名，否则旧链接会失效。
-
-### 第二步：把下面整段复制进去
+例如，想在「模型与MMD」发布一篇制作记录，可以新建 `content/projects/first-model/zh.md`，复制以下模板并换成自己的内容。
 
 ```markdown
 ---
-title: "我的英语口语练习"
-summary: "记录本周练习中的发现与改进。"
-category: english
-publishedAt: "2026-11-17"
-updatedAt: "2026-11-17"
+title: "我的第一个模型"
+summary: "记录模型的造型、材质和灯光设置。"
+category: models-mmd
+publishedAt: "2026-12-30"
+updatedAt: "2026-12-30"
+cover: "cover.png"
+coverAlt: "模型的正面效果"
+coverFit: cover
 draft: false
 ---
 
-这段写文章的开场，说明我为什么练习、遇到了什么问题。
+在这里介绍作品。
 
-## 本次练习
+## 制作过程
 
-这里开始写正文。普通段落之间留一个空行。
+写下制作步骤和遇到的问题。
 
-## 我的发现
+## 最终效果
 
-- 第一条发现。
-- 第二条发现。
-
-## 下一步
-
-写下接下来准备做什么。
-
-## 原始记录
-
-- [我的 Notion 笔记](https://www.notion.so/)
+可以在这里插入成品图。
 ```
 
-最后的来源链接是示例，请换成自己的真实链接，或删除整个“原始记录”小节。
+这篇记录的网址是 `#/project/first-model`。文件夹名只用小写英文字母、数字和短横线，发布后改名会让原链接失效。发布后，板块里的空白提示会自动换成文章列表。
 
-### 第三步：理解开头的配置
+上面的例子需要把 `cover.png` 放到 `public/images/projects/first-model/`。没有单独封面时可以删除 `cover`、`coverAlt` 和 `coverFit` 三行，列表会优先使用正文第一张图片。正文也没有图片时显示板块插画。
 
-两条 `---` 之间是文章信息，不是正文。冒号用英文 `:`，引号用英文 `"`，不要写成中文全角标点。
-
-| 字段 | 意思 | 怎么填 |
-| --- | --- | --- |
-| `title` | 文章标题 | 任意中文或其他语言标题，建议保留双引号 |
-| `summary` | 列表和搜索使用的简介 | 一两句话 |
-| `category` | 所属板块 | 从下面的分类表选择代码 |
-| `publishedAt` | 首次发布日期 | `"年-月-日"`，如 `"2025-08-12"` |
-| `updatedAt` | 最近内容更新日期 | 修改文章后手动更新，用于首页最近更新排序 |
-| `draft` | 是否暂不展示 | `true` 隐藏；`false` 展示；不要加引号 |
-
-首页笔记区自动显示最近更新的四个分类。每个分类的最新日期由它里面的文章计算，不需要另改首页。
-
-| 笔记板块 | `category` |
+| 字段 | 填写方法 |
 | --- | --- |
-| 英语 | `english` |
-| 日语 | `japanese` |
-| 数学 | `mathematics` |
-| 计算机 | `computing` |
-| 体育 | `sports` |
-| 设计 | `design` |
-| 音乐 | `music` |
-| 游戏 | `games` |
-
-新增文件保存后，网站会自动识别；分类数量、文章列表、首页排序和搜索都会自动更新。你不需要给程序补一条文章记录。
+| `title` | 标题，建议使用英文双引号包围 |
+| `summary` | 列表和搜索里显示的简介 |
+| `category` | 上方表格中的项目代码，或第 4 节中的博客代码 |
+| `publishedAt` | 首次发布日期，格式为 `"YYYY-MM-DD"` |
+| `updatedAt` | 最近修改日期，省略时沿用发布日期 |
+| `cover` | 项目列表封面，可填该项目图片目录里的文件名或以 `/images/` 开头的路径 |
+| `coverAlt` | 描述图片的简短文字，方便使用屏幕阅读器的读者 |
+| `coverFit` | `cover` 居中铺满，`contain` 完整显示并用白底留边 |
+| `draft` | `true` 隐藏，`false` 显示，不加引号 |
 
 ## 4. 新增一篇博客
 
@@ -150,17 +128,11 @@ draft: false
 
 `icon` 是文章列表的小图标，可以换成一个 emoji。`tags` 是标签列表，用英文逗号分隔。博客按发布日期从新到旧排列，新增年份的文章也会正常显示。网址是 `#/post/my-weekend`。
 
-## 5. 中、英、日三种语言怎么维护
+## 5. 维护中英文版本
 
-把同一个文件夹中的 `zh.md` 复制为 `en.md`、`ja.md`，然后分别翻译其中的 `title`、`summary` 和正文。
+在同一文件夹内把 `zh.md` 复制为 `en.md`，然后翻译标题、简介和正文。两个文件的 `category`、`publishedAt`、`updatedAt` 必须一致。图片可以共用，也可以分别指定。
 
-- 三个文件的 `category`、`publishedAt`、`updatedAt` 必须一致。
-- 图片可以共用，也可以给每种语言使用不同的图片。
-- 不要为翻译另建一个文章文件夹，否则会被认为是另一篇文章。
-- 网站**不会自动翻译**你新写的文字。
-- 没有当前语言版本时，会优先显示已有英文，其次中文，再其次其他已有版本，并给出提示。
-- 只写一篇中文文章也可以，不必同时完成三种语言。
-- 某个语言文件设为 `draft: true` 时，只隐藏该语言版本；若要整篇隐藏，所有语言文件都设为 `true`。
+网站不会自动翻译新文章。缺少某个语言版本时会展示现有版本并说明原因。某个文件设为 `draft: true` 时，该版本不会加入搜索和构建结果。要整篇撤下，需将两个版本都设为草稿。
 
 ## 6. 图片、表格和其他常用写法
 
@@ -210,17 +182,11 @@ draft: false
 
 正文从 `##` 开始即可，页面已经根据 `title` 显示了文章大标题。最后的 `---` 在正文里表示分隔线；只有文件最开头的两条 `---` 用来包围配置。
 
-中文或英文正文中若有一段日语希望统一日文字形，可写 `<span lang="ja">とは限らない</span>`。这是可选写法，不用它也能正常显示。
+## 7. 成绩图与个人资料
 
-### 更新已有成绩图
+PTE 和 JLPT N2 的四张成绩图保存在 `public/images/projects`。正文和图表里的数字需要分别更新。如需重新生成成绩图，修改 `scripts/create-score-charts.mjs` 中的分数后运行 `node scripts/create-score-charts.mjs`。这个命令会覆盖现有的四张成绩图。
 
-现有成绩图位于 `public/images/notes`，它们是独立图片，不会因为修改文章文字而自动变化。如果只是想补充新的成绩，直接在 Markdown 中加一张成绩表最方便。已有 SVG 图的生成工具是 `scripts/create-note-charts.mjs`，不熟悉代码时无需修改它。
-
-## 7. 项目介绍也能这样修改
-
-项目内容在 `content/projects/项目文件夹/zh.md`。它使用 `title`、`summary`、`year`、`icon`、`status`、`draft` 这些配置，下面照常写 Markdown。项目的英文和日文版也分别用 `en.md`、`ja.md`。
-
-个人介绍、邮箱等固定资料仍在 `src/data.js`；菜单文案仍在 `src/i18n.js`。这次迁移的是文章内容，不需要把界面文字也写进 Markdown。
+个人资料和社交链接在 `src/data.js`，菜单文案在 `src/i18n.js`。
 
 ## 8. 保存以后，怎么在网页上看到
 
@@ -234,7 +200,7 @@ npm.cmd run dev
 
 打开终端显示的 Local 地址，通常是 `http://127.0.0.1:5173/`。保存、增加或删除文章文件后，页面会自动刷新。这个终端要保持运行；结束时按 **Ctrl + C**。
 
-**如果你仍使用原来的 `preview.bat`：**
+**使用 `preview.bat` 预览正式构建**
 
 先在终端执行：
 
@@ -242,7 +208,7 @@ npm.cmd run dev
 npm.cmd run build
 ```
 
-看到构建成功后，再双击 `preview.bat`，或刷新已打开的 `http://127.0.0.1:4173/`。预览读取的是构建结果，因此只保存 Markdown、没有构建时，刷新也不会更新。
+看到构建成功后，再双击 `preview.bat`，或刷新已打开的 `http://127.0.0.1:4173/`。修改 Markdown 后需要重新构建，按一次 **Ctrl + C** 可退出预览。
 
 需要只检查内容格式时：
 
@@ -258,13 +224,9 @@ npm.cmd run check:content
 
 | 现象 | 优先检查 |
 | --- | --- |
-| 新文章没出现 | 是否放在 `content/notes` 或 `content/blog`；是否叫 `zh.md`；是否误设 `draft: true` |
-| 保存后预览仍是旧内容 | 4173 的预览需要重新执行 `npm.cmd run build`；5173 是实时开发预览 |
-| 报错指出某个 `.md` 文件 | 看报错对应字段；常见是冒号、引号、分类代码或日期格式错误 |
-| 图片不显示／构建报找不到图片 | 文件是否在 `public/images`，Markdown 路径是否从 `/images/` 开始 |
-| 修改中文后英文没变 | 三个语言文件是独立内容，需要分别编辑 |
-| 想暂时撤下文章 | 所有语言文件的 `draft` 改为 `true`，保存并重新构建 |
-| 想调整首页笔记顺序 | 修改对应文章各语言文件的 `updatedAt`；不是改 `publishedAt` |
-| Markdown 里想写一个双引号 | 配置值可改用单引号包围，例如 `title: '我的 "新" 笔记'` |
-
-建议每次只修改一篇，先确认中文内容和图片正确，再同步其他语言。保留项目备份，就可以放心编辑了。
+| 新文章没出现 | 文件位置、文件名和 `draft`，以及是否已重新构建 |
+| 项目进了错误板块 | 检查两个版本的 `category` 是否一致，参考第 3 节 |
+| 报错指出某个 `.md` 文件 | 根据提示检查引号、分类代码和日期格式 |
+| 找不到图片 | 文件是否在 `public/images`，Markdown 路径是否从 `/images/` 开始 |
+| 修改中文后英文没变 | 两个语言文件独立保存，需要分别编辑 |
+| 只想临时隐藏英文版 | 将 `en.md` 的 `draft` 设为 `true`，然后重新构建 |

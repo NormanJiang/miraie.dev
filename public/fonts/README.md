@@ -19,9 +19,3 @@
 官方页面说明提供个人非商用版本；本次下载不包含独立的 Webfont 授权证明。当前接入用于用户要求的本地网站效果预览。公开部署、嵌入分发或商业用途前，应向汉仪确认相应授权范围。第三方仓库的代码许可证不代表字体许可证。
 
 src/styles.css 中的 Miraie Chinese 规则通过 /fonts/HYWenHei-85W.ttf 加载字体，启用字体包含的全部字符，包括中文、英文、日期与数字。所有字号层级使用同一 85W 字形。
-
-## 日文字形补全（2026-11-16）
-
-NotoSansJP.ttf 从 Google Fonts 官方仓库下载：https://github.com/google/fonts/tree/main/ofl/notosansjp 。许可证保存在 NotoSansJP-LICENSE.txt（SIL Open Font License）。
-
-日文界面的汉字、假名和全角标点统一使用 Noto Sans JP，固定使用 800 字重，避免“発見”等词在同一个词内混用字形。英文和数字依旧使用汉仪文黑。原文为中文的文章、搜索结果和个人介绍通过 lang="zh-CN" 保留汉仪字体。所有字体均本地加载。

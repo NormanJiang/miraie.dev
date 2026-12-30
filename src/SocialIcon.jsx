@@ -15,16 +15,19 @@ export default function SocialIcon({ kind }) {
           <circle cx="12" cy="12" r="4" />
           <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
         </>
-      ) : kind === "steam" ? (
-        <>
-          <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
-          <g stroke="var(--bg)">
-            <circle cx="16" cy="8.5" r="3.5" />
-            <circle cx="16" cy="8.5" r="1.8" />
-            <circle cx="8" cy="16" r="3" />
-            <path d="m2.5 12.5 6 3.5m1.5-2 3.5-3m-3 6 5-5" />
-          </g>
-        </>
+      ) : kind === "bilibili" ? (
+        <g strokeWidth="2.5" strokeLinecap="round">
+          <path d="m6 2.5 3.3 3.3m8.7-3.3-3.3 3.3" />
+          <rect x="1.8" y="5.8" width="20.4" height="15.7" rx="4.4" />
+          <path d="M8.2 12v3.3M15.8 12v3.3" />
+        </g>
+      ) : kind === "x" ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          stroke="none"
+          d="M1.6 2h6.33l5.25 7.65L19.88 2h2.22l-7.93 9.04L21.7 22h-6.33l-5.65-8.22L2.52 22H.3l8.43-9.61L1.6 2Zm2.93 1.55 11.65 16.9h2.59L7.12 3.55H4.53Z"
+        />
       ) : (
         <path
           fill="currentColor"

@@ -3,19 +3,11 @@ import path from "node:path";
 import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
+import { projectCategories, shelves } from "../src/data.js";
 const markdown = new MarkdownIt({ html: true, linkify: true });
 const categories = {
-  notes: [
-    "english",
-    "japanese",
-    "mathematics",
-    "computing",
-    "sports",
-    "design",
-    "music",
-    "games",
-  ],
-  blog: ["learning", "building", "making", "life"],
+  blog: shelves.map(({ id }) => id),
+  projects: projectCategories.map(({ id }) => id),
 };
 export function renderMarkdown(body) {
   let html = sanitizeHtml(markdown.render(body), {
@@ -50,13 +42,13 @@ export function renderMarkdown(body) {
   // Attributes added by transforms are trusted, but retain only safe link targets.
   html = html.replace(
     /<table>/g,
-    '<div class="note-table-scroll" tabindex="0"><table>',
+    '<div class="table-scroll" tabindex="0"><table>',
   );
   html = html.replace(/<\/table>/g, "</table></div>");
   return html;
 }
 export function readContent(root = process.cwd()) {
-  const result = { notes: [], blog: [], projects: [] };
+  const result = { blog: [], projects: [] };
   const search = [];
   const files = [];
   for (const kind of Object.keys(result)) {
@@ -78,8 +70,8 @@ export function readContent(root = process.cwd()) {
         .sort()) {
         const lang = file.slice(0, -3);
         const relative = `content/${kind}/${id}/${file}`;
-        if (!["zh", "en", "ja"].includes(lang))
-          throw Error(`${relative}: 文件名必须是 zh.md、en.md 或 ja.md`);
+        if (!["zh", "en"].includes(lang))
+          throw Error(`${relative}: 文件名必须是 zh.md 或 en.md`);
         const raw = fs.readFileSync(path.join(root, relative), "utf8");
         let parsed;
         try {
@@ -110,7 +102,7 @@ export function readContent(root = process.cwd()) {
             fail(`${key} 请填写有效日期 YYYY-MM-DD`);
           return v;
         };
-        if (kind !== "projects" && !categories[kind].includes(data.category))
+        if (!categories[kind].includes(data.category))
           fail(`category 必须是 ${categories[kind].join("、")} 之一`);
         if (
           data.tags !== undefined &&
@@ -118,6 +110,7 @@ export function readContent(root = process.cwd()) {
             data.tags.some((t) => typeof t !== "string"))
         )
           fail("tags 请使用文字列表，如 [学习, 随笔]");
+        const publishedAt = date("publishedAt");
         const meta = {
           id,
           language: lang,
@@ -126,36 +119,51 @@ export function readContent(root = process.cwd()) {
           path: "/" + relative,
           icon: data.icon || "📝",
           tags: data.tags || [],
+          category: data.category,
+          publishedAt,
+          updatedAt: data.updatedAt ? date("updatedAt") : publishedAt,
         };
-        if (kind !== "projects")
-          Object.assign(meta, {
-            category: data.category,
-            publishedAt: date("publishedAt"),
-            updatedAt: data.updatedAt ? date("updatedAt") : date("publishedAt"),
-          });
-        else
-          Object.assign(meta, {
-            year: String(data.year || "IDEA"),
-            status: data.status || "示例构想",
-          });
-        // Fail before publishing when a local image points to a missing file.
         const html = renderMarkdown(parsed.content);
-        for (const match of html.matchAll(/<img[^>]*src="([^"]+)"/g)) {
-          const src = match[1];
-          if (!/^https?:\/\//.test(src)) {
-            if (!src.startsWith("/images/"))
-              fail("本地图片请使用 /images/ 开头的网站路径");
-            const asset = path.resolve(
-              root,
-              "public",
-              "." + decodeURI(src.split(/[?#]/)[0]),
-            );
-            if (
-              !asset.startsWith(path.resolve(root, "public") + path.sep) ||
-              !fs.existsSync(asset)
-            )
-              fail(`找不到图片 ${src}`);
+        const images = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map(
+          (match) => match[1].replaceAll("&amp;", "&"),
+        );
+        if (kind === "projects") {
+          if (data.cover != null && typeof data.cover !== "string")
+            fail("cover 请填写图片文件名或路径");
+          if (data.coverAlt != null && typeof data.coverAlt !== "string")
+            fail("coverAlt 请填写图片说明");
+          if (
+            data.coverFit != null &&
+            !["cover", "contain"].includes(data.coverFit)
+          )
+            fail("coverFit 请填写 cover 或 contain");
+          // A filename in a submitted draft belongs to this project's image folder.
+          let cover = data.cover?.trim() || images[0];
+          if (cover && !/[\\/:]/.test(cover))
+            cover = `/images/projects/${id}/${cover}`;
+          if (cover) {
+            meta.cover = cover;
+            meta.coverAlt = data.coverAlt || "";
+            meta.coverFit = data.coverFit || "cover";
+            images.push(cover);
           }
+        }
+        // Check both the list cover and the images in the article.
+        const imageDir = path.resolve(root, "public", "images");
+        for (const src of new Set(images)) {
+          if (/^https?:\/\//.test(src)) continue;
+          if (!src.startsWith("/images/"))
+            fail("本地图片请使用 /images/ 开头的网站路径");
+          const asset = path.resolve(
+            root,
+            "public",
+            "." + decodeURI(src.split(/[?#]/)[0]),
+          );
+          if (
+            !asset.startsWith(imageDir + path.sep) ||
+            !fs.statSync(asset, { throwIfNoEntry: false })?.isFile()
+          )
+            fail(`找不到图片 ${src}`);
         }
         translations[lang] = meta;
         files.push({ path: meta.path, html });
@@ -172,7 +180,7 @@ export function readContent(root = process.cwd()) {
       }
       const versions = Object.values(translations);
       if (!versions.length) continue;
-      const base = translations.zh || translations.en || versions[0];
+      const base = translations.zh || translations.en;
       for (const version of versions)
         for (const key of ["category", "publishedAt", "updatedAt"])
           if (version[key] !== base[key])
@@ -181,8 +189,7 @@ export function readContent(root = process.cwd()) {
     }
     result[kind].sort(
       (a, b) =>
-        (b.publishedAt || "").localeCompare(a.publishedAt || "") ||
-        a.id.localeCompare(b.id),
+        b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id),
     );
   }
   return { manifest: result, search, files };

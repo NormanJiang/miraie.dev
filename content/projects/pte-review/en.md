@@ -3,14 +3,17 @@ title: 'My PTE review: steadier delivery and time to check'
 summary: >-
   An overall 86/90 and speaking score of 90, revisited through fluency,
   note-taking, writing checks, and time management.
-category: english
+category: language-learning
+cover: /images/projects/pte-cover.png
+coverAlt: "Pearson PTE logo"
+coverFit: contain
 publishedAt: '2025-08-12'
 updatedAt: '2026-11-16'
 draft: false
 ---
 My PTE archive opens with 86/90 and Speaking 90. Below that, the most striking material is not an elaborate template, but repeated reminders: avoid unfamiliar sentence structures, manage time, check spelling and grammar, and find a rhythm between listening and writing. Those reminders describe my practice better than a list of supposedly universal tricks.
 
-![PTE overall 86/90, reading 84/90, listening 85/90, speaking 90/90, and writing 81/90](/images/notes/pte-review-en.svg)
+![PTE overall 86/90, reading 84/90, listening 85/90, speaking 90/90, and writing 81/90](/images/projects/pte-review-en.svg)
 
 Redrawn from the archive and my additional score details: overall 86/90; reading 84/90, listening 85/90, speaking 90/90, and writing 81/90.
 

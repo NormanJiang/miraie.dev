@@ -3,14 +3,17 @@ title: 'My JLPT N2 review: turning mistakes into reusable notes'
 summary: >-
   A 159/180 study record, revisited through grammar contrasts, listening
   situations, and a practical route back to past mistakes.
-category: japanese
+category: language-learning
+cover: /images/projects/jlpt-n2-cover.png
+coverAlt: "Japanese-Language Proficiency Test logo"
+coverFit: contain
 publishedAt: '2026-03-02'
 updatedAt: '2026-11-16'
 draft: false
 ---
 Looking back at my N2 archive, I see more than a score. I see a way of organising study: grammar by unit, confusing points in an error notebook, and listening by situation and question purpose. Rather than collecting another pile of materials, I want the review to show what I understand and what deserves another listen or read.
 
-![N2 total 159/180, with bars for language knowledge 52/60, reading 60/60, and listening 47/60; test-taker percentile 98.3%](/images/notes/jlpt-n2-review-en.svg)
+![N2 total 159/180, with bars for language knowledge 52/60, reading 60/60, and listening 47/60; test-taker percentile 98.3%](/images/projects/jlpt-n2-review-en.svg)
 
 Redrawn from my archived record: language knowledge 52/60, reading 60/60, and listening 47/60.
 

@@ -1,4 +1,4 @@
 @echo off
-cd /d "%~dp0"
-npm run preview -- --open
-pause
+setlocal
+cd /d "%~dp0" || exit /b 1
+node scripts\preview.mjs

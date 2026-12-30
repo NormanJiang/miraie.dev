@@ -1,14 +1,17 @@
 ---
 title: 我的 JLPT N2 复盘：把错题整理成可以反复用的笔记
 summary: 159/180 的学习记录：从文法对照、听解场景到考前回看，整理这段日语学习里真正留下来的东西。
-category: japanese
+category: language-learning
+cover: /images/projects/jlpt-n2-cover.png
+coverAlt: "日本语能力测试 JLPT 标志"
+coverFit: contain
 publishedAt: '2026-03-02'
 updatedAt: '2026-11-16'
 draft: false
 ---
 回看这份 N2 档案，我留下的不只有一个分数，还有一套逐渐清楚的整理方式：文法按单元学，混淆点放进错题本，听力按场景和提问目的拆开。复盘时，比起再堆一批资料，我更想知道哪些地方已经掌握，哪些地方还需要回去听、回去看。
 
-![N2 总分159/180；语言知识52/60、阅读60/60、听力47/60的条形图；考生百分排名98.3%](/images/notes/jlpt-n2-review-zh.svg)
+![N2 总分159/180；语言知识52/60、阅读60/60、听力47/60的条形图；考生百分排名98.3%](/images/projects/jlpt-n2-review-zh.svg)
 
 根据原始记录重绘的成绩图：语言知识 52/60，阅读 60/60，听力 47/60。
 

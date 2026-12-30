@@ -100,13 +100,8 @@ export default function LanguageSwitcher({ language, onChange, label }) {
                 trigger.current?.focus();
               }}
             >
-              <span lang={item.code === "ja" ? "ja" : "zh-CN"}>
-                {item.label}
-              </span>
-              <span
-                className={`language-code ${item.code === "ja" ? "japanese-mark" : ""}`}
-                lang={item.locale}
-              >
+              <span lang="zh-CN">{item.label}</span>
+              <span className="language-code" lang={item.locale}>
                 / {item.mark}
               </span>
               <span className="language-check" aria-hidden="true">

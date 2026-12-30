@@ -1,5 +1,6 @@
-import { profile, shelves } from "./data.js";
-import { studyNotes, noteTranslation } from "./studyNotes.js";
+import { useEffect, useState } from "react";
+import { profile, projectCategories, shelves } from "./data.js";
+import { translator } from "./i18n.js";
 import { localizedContent } from "./content.js";
 
 // Escape literal query terms so punctuation is never interpreted as a regex.
@@ -23,6 +24,7 @@ export function highlightParts(text, query) {
 
 // Derived from authored content: newly added posts and projects are indexed automatically.
 export async function contentIndex(language = "en") {
+  const t = translator(language);
   const { default: index } = await import("virtual:content-search");
   const text = (kind, id, lang) =>
     index.find(
@@ -31,17 +33,6 @@ export async function contentIndex(language = "en") {
   const posts = localizedContent("blog", language);
   const projects = localizedContent("projects", language);
   return [
-    ...studyNotes.map((note) => {
-      const copy = noteTranslation(note, language);
-      return {
-        id: `note-${note.id}`,
-        title: copy.title,
-        text: copy.summary + " " + text("notes", note.id, copy.language),
-        href: `#/note/${note.id}`,
-        type: "Notes",
-        language: copy.language === "zh" ? "zh-CN" : copy.language,
-      };
-    }),
     ...posts.map((p) => ({
       id: `post-${p.id}`,
       title: p.title,
@@ -50,10 +41,27 @@ export async function contentIndex(language = "en") {
       href: `#/post/${p.id}`,
       type: "Blog",
     })),
+    ...projectCategories.map((category) => ({
+      category,
+      id: `projects-${category.id}`,
+      title: t(category.name),
+      text: t(category.description),
+      href: `#/projects/${category.id}`,
+      type: "Projects",
+      language: language === "zh" ? "zh-CN" : language,
+    })),
     ...projects.map((p) => ({
+      project: p,
       id: `project-${p.id}`,
       title: p.title,
-      text: `${p.description} ${text("projects", p.id, p.language)}`,
+      keywords: [
+        p.id.replaceAll("-", " "),
+        t(projectCategories.find(({ id }) => id === p.category).name),
+        ...p.tags.map((tag) => `#${tag}`),
+      ].join(" "),
+      text: [p.summary, text("projects", p.id, p.language), ...p.tags].join(
+        " ",
+      ),
       language: p.language === "zh" ? "zh-CN" : p.language,
       href: `#/project/${p.id}`,
       type: "Projects",
@@ -82,15 +90,16 @@ export async function contentIndex(language = "en") {
     },
   ];
 }
-export async function searchContent(query, language = "en") {
+export async function searchContent(query, language = "en", scope) {
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   return (await contentIndex(language))
+    .filter((item) => !scope || item.type === scope)
     .map((item) => {
       const title = item.title.toLocaleLowerCase();
       const body = item.text.toLocaleLowerCase();
-      if (!terms.every((term) => `${title} ${body}`.includes(term)))
-        return null;
+      const searchable = `${title} ${body} ${item.keywords?.toLocaleLowerCase() || ""}`;
+      if (!terms.every((term) => searchable.includes(term))) return null;
       const hits = terms
         .map((term) => body.indexOf(term))
         .filter((index) => index >= 0);
@@ -106,4 +115,29 @@ export async function searchContent(query, language = "en") {
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score);
+}
+
+export function useSearchResults(query, language, scope) {
+  const [state, setState] = useState({
+    results: [],
+    searching: !!query.trim(),
+  });
+  useEffect(() => {
+    let active = true;
+    const searching = !!query.trim();
+    setState({ results: [], searching });
+    if (!searching) return;
+    searchContent(query, language, scope)
+      .then((results) => {
+        if (active) setState({ results, searching: false });
+      })
+      .catch(() => {
+        if (active)
+          setState({ results: [], searching: false, searchError: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [query, language, scope]);
+  return state;
 }

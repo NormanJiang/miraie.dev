@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { searchContent, highlightParts } from "./search";
+import { useSearchResults, highlightParts } from "./search";
 
 function Highlight({ text, query }) {
   return highlightParts(text, query).map((part, index) =>
@@ -12,32 +12,7 @@ export default function GlobalSearch({ t, route, language }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const input = useRef(null);
-  const [results, setResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setResults([]);
-    setSearchError(false);
-    if (!query.trim()) {
-      setSearching(false);
-      return;
-    }
-    setSearching(true);
-    searchContent(query, language)
-      .then((items) => {
-        if (active) setResults(items);
-      })
-      .catch(() => {
-        if (active) setSearchError(true);
-      })
-      .finally(() => {
-        if (active) setSearching(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [query, language]);
+  const { results, searching, searchError } = useSearchResults(query, language);
   useEffect(() => {
     setOpen(false);
   }, [route]);
@@ -114,11 +89,11 @@ export default function GlobalSearch({ t, route, language }) {
           </div>
           {searching ? (
             <p className="search-empty" role="status">
-              {t("Loading article")}
+              {t("Searching")}
             </p>
           ) : searchError ? (
             <p className="search-empty" role="alert">
-              {t("Article load error")}
+              {t("Search failed")}
             </p>
           ) : results.length ? (
             <ul>

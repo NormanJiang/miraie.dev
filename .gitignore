@@ -3,3 +3,7 @@ dist/
 .firecrawl/
 *.local
 .npm-cache/
+
+# Unpublished submissions and editorial instructions stay local.
+/update/*
+!/update/文章模板.md

@@ -10,7 +10,22 @@ export const profile = {
   about:
     "我喜欢能让知识留下来的地方，也喜欢那些带着个人气息的小网站。这里可以是一份笔记、一张书单，或一个刚刚萌芽的想法。",
   github: "https://github.com/NormanJiang",
+  x: "https://x.com/Miraitowa5176",
+  bilibili: "https://space.bilibili.com/346965849",
 };
+export const projectCategories = [
+  {
+    id: "language-learning",
+    name: "Language Learning",
+    description: "Language learning intro",
+  },
+  {
+    id: "models-mmd",
+    name: "Models & MMD",
+    description: "Models intro",
+  },
+];
+
 export const shelves = [
   {
     id: "learning",

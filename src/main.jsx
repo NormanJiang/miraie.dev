@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { profile, shelves } from "./data";
+import { profile, projectCategories, shelves } from "./data";
 import { localizedContent } from "./content";
 import MarkdownBody from "./MarkdownBody";
 import "./styles.css";
@@ -9,24 +9,15 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import GlobalSearch from "./GlobalSearch";
 import ContactDialog, { ContactIcon } from "./ContactDialog";
 import SocialIcon from "./SocialIcon";
-import { noteCategories, latestNoteCategories } from "./notes";
-import { studyNotes, noteTranslation, notesInCategory } from "./studyNotes";
-import StudyNote, { NoteList } from "./StudyNote";
+import { ProjectCards, ProjectList, ProjectResults } from "./Projects";
+import portrait from "../Anna Yanami’s Winking Paper Portrait.png";
 import { initialLanguage } from "./language.js";
 
 const nav = [
   ["home", "🏠", "Home"],
   ["blog", "💻", "Blog"],
-  ["notes", "📝", "Notes"],
   ["projects", "🛠️", "Projects"],
   ["about", "💾", "About me"],
-];
-const colors = [
-  { name: "Coral", value: "#f27b87" },
-  { name: "Lilac", value: "#b69af4" },
-  { name: "Sky", value: "#79b9ee" },
-  { name: "Mint", value: "#7dc9aa" },
-  { name: "Gold", value: "#e5bb76" },
 ];
 function saved(key, fallback) {
   try {
@@ -69,6 +60,21 @@ function Icon({ type }) {
         </>
       )}
     </svg>
+  );
+}
+function PageSearch({ label, placeholder, query, setQuery }) {
+  return (
+    <label className="search">
+      <Icon type="search" />
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={placeholder}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <kbd>/</kbd>
+    </label>
   );
 }
 function Sprout({ t }) {
@@ -127,17 +133,12 @@ function App() {
   }, [language]);
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
   const [theme, setTheme] = useState(() => saved("garden-theme", "dark"));
-  const [accent, setAccent] = useState(() =>
-    saved("garden-accent", colors[0].value),
-  );
-  const [palette, setPalette] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [query, setQuery] = useState("");
   useEffect(() => {
     const change = () => {
       setRoute(location.hash.slice(1) || "/");
       setQuery("");
-      setPalette(false);
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", change);
@@ -145,32 +146,44 @@ function App() {
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.documentElement.style.setProperty("--accent-base", accent);
     try {
       localStorage.setItem("garden-theme", theme);
-      localStorage.setItem("garden-accent", accent);
     } catch {}
-  }, [theme, accent]);
+  }, [theme]);
+  const [page = "home", tag] = route.split("/").filter(Boolean);
+  const article =
+    page === "post"
+      ? posts.find(({ id }) => id === tag)
+      : page === "project"
+        ? projects.find(({ id }) => id === tag)
+        : null;
+  const category = projectCategories.find(
+    ({ id }) =>
+      (page === "projects" && tag === id) ||
+      (page === "project" && article?.category === id),
+  );
+  const pageName = nav.find(([id]) => id === page)?.[2];
+  let pageTitle = t(pageName || "Page not found.");
+  if (page === "home") pageTitle = profile.name;
+  else if (page === "resume") pageTitle = t("Resume");
+  else if (article) pageTitle = article.title;
+  else if (page === "projects" && tag)
+    pageTitle = t(category?.name || "Page not found.");
+  const title = `${pageTitle} · ${t("Digital Garden")}`;
   useEffect(() => {
-    const close = (e) => {
-      if (e.key === "Escape") setPalette(false);
-    };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, []);
-  const parts = route.split("/").filter(Boolean);
-  const page = parts[0] === "shelves" ? "notes" : parts[0] || "home";
-  useEffect(() => {
-    const studyNote =
-      page === "note" ? studyNotes.find((note) => note.id === parts[1]) : null;
-    document.title = `${studyNote ? noteTranslation(studyNote, language).title : page === "home" ? profile.name : page === "post" ? posts.find((p) => p.id === parts[1])?.title || t("Page not found.") : page === "project" ? projects.find((p) => p.id === parts[1])?.title || t("Page not found.") : t(page === "resume" ? "Resume" : nav.find((item) => item[0] === page)?.[2] || "Page not found.")} · ${t("Digital Garden")}`;
-  }, [route, language]);
+    document.title = title;
+  }, [title]);
   useEffect(() => {
     const shortcut = (e) => {
       if (
         e.key === "/" &&
         !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) &&
-        page === "blog"
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey &&
+        !e.isComposing &&
+        !contactOpen &&
+        (page === "blog" || (page === "projects" && !tag))
       ) {
         e.preventDefault();
         document.querySelector(".search input")?.focus();
@@ -178,11 +191,10 @@ function App() {
     };
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [page]);
-  const tag = parts[1];
+  }, [page, tag, contactOpen]);
   const filtered = posts.filter(
     (p) =>
-      (!tag || p.shelf === tag || p.tags.includes(tag)) &&
+      (!tag || p.category === tag || p.tags.includes(tag)) &&
       `${p.title} ${p.summary} ${p.tags.join(" ")}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -197,8 +209,8 @@ function App() {
               <strong lang={p.language === "zh" ? "zh-CN" : p.language}>
                 {p.title}
               </strong>
-              <time dateTime={p.date}>
-                {new Date(p.date + "T12:00:00").toLocaleDateString(
+              <time dateTime={p.publishedAt}>
+                {new Date(p.publishedAt + "T12:00:00").toLocaleDateString(
                   languages.find((item) => item.code === language).locale,
                   {
                     month: "long",
@@ -220,63 +232,12 @@ function App() {
   function Heading({ title, to, label }) {
     return (
       <div className="section-heading">
-        <h2>{t(title)}</h2>
+        <h2>{title}</h2>
         {to && (
           <a className="small-button" href={to}>
-            {t(label)}
+            {label}
           </a>
         )}
-      </div>
-    );
-  }
-  function Notes({ recent = false }) {
-    return (
-      <div className="shelf-grid notes-grid">
-        {(recent ? latestNoteCategories() : noteCategories).map((category) => (
-          <a
-            className={`shelf-card ${category.color}`}
-            key={category.id}
-            href={`#/notes/${category.id}`}
-          >
-            <div className="shelf-top">
-              <span>{category.icon}</span>
-              <span className="count">
-                {notesInCategory(category.id).length}
-              </span>
-            </div>
-            <h3>{t(category.name)}</h3>
-            <p>
-              {notesInCategory(category.id).length
-                ? noteTranslation(notesInCategory(category.id)[0], language)
-                    .title
-                : t("No notes yet")}
-            </p>
-            <span className="shelf-label">
-              {t("Browse notes")} <span>↗</span>
-            </span>
-          </a>
-        ))}
-      </div>
-    );
-  }
-  function Projects() {
-    return (
-      <div className="project-grid">
-        {projects.map((p) => (
-          <a className="project-card" href={`#/project/${p.id}`} key={p.id}>
-            <div className="project-meta">
-              <span>{t(p.year)}</span>
-              <span>{p.icon}</span>
-            </div>
-            <h3 lang={p.language === "zh" ? "zh-CN" : p.language}>{p.title}</h3>
-            <p lang={p.language === "zh" ? "zh-CN" : p.language}>
-              {p.description}
-            </p>
-            <span className="project-link">
-              {t(p.status)} <span>↗</span>
-            </span>
-          </a>
-        ))}
       </div>
     );
   }
@@ -347,18 +308,12 @@ function App() {
           <PostList />
         </section>
         <section>
-          <Heading title={t("Notes")} to="#/notes" label={t("All Notes")} />
-          <p className="section-intro">{t("Recent notes intro")}</p>
-          <Notes recent />
-        </section>
-        <section>
           <Heading
             title={t("Projects")}
             to="#/projects"
             label={t("All Projects")}
           />
-          <p className="section-intro">{t("一些正在生长的作品与想法。")}</p>
-          <Projects />
+          <ProjectCards t={t} heading="h3" />
         </section>
       </>
     );
@@ -369,19 +324,12 @@ function App() {
           &nbsp;
         </span>
         <h1>{t(shelves.find((s) => s.id === tag)?.name || "Blog")}</h1>
-        <p className="subtitle">
-          {t("Notes on learning, building, and everything in between.")}
-        </p>
-        <label className="search">
-          <Icon type="search" />
-          <input
-            aria-label={t("搜索文章")}
-            placeholder={t("搜索文章、主题或关键词…")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <kbd>/</kbd>
-        </label>
+        <PageSearch
+          label={t("搜索文章")}
+          placeholder={t("搜索文章、主题或关键词…")}
+          query={query}
+          setQuery={setQuery}
+        />
         <div className="filters">
           <a className={!tag ? "selected" : ""} href="#/blog">
             {t("全部文章")}
@@ -409,55 +357,40 @@ function App() {
         )}
       </section>
     );
-  else if (
-    page === "notes" &&
-    (!tag || noteCategories.some((item) => item.id === tag))
-  )
+  else if (page === "projects" && !tag)
     content = (
-      <section className="page">
-        {!tag && (
-          <span className="breadcrumb" aria-hidden="true">
-            &nbsp;
-          </span>
-        )}
-        {tag && (
-          <a className="breadcrumb return-link" href="#/notes">
-            ← {t("All Notes")}
-          </a>
-        )}
-        <h1>
-          {t(noteCategories.find((item) => item.id === tag)?.name || "Notes")}
-        </h1>
-        <p className="subtitle">{t("Notes intro")}</p>
-        {tag ? (
-          <NoteList category={tag} language={language} t={t} />
-        ) : (
-          <Notes />
-        )}
-      </section>
-    );
-  else if (page === "note" && studyNotes.some((note) => note.id === tag))
-    content = (
-      <StudyNote
-        note={studyNotes.find((note) => note.id === tag)}
-        language={language}
-        t={t}
-      />
-    );
-  else if (page === "projects")
-    content = (
-      <section className="page">
+      <section className="page projects-page">
         <span className="breadcrumb" aria-hidden="true">
           &nbsp;
         </span>
         <h1>{t("Projects")}</h1>
-        <p className="subtitle">
-          {t("Things I've made, and things I'm imagining.")}
-        </p>
-        <p className="section-intro">
-          {t("本站是可运行的作品，其余卡片是可以替换的项目构想。")}
-        </p>
-        <Projects />
+        <PageSearch
+          label={t("Search projects")}
+          placeholder={t("Project search hint")}
+          query={query}
+          setQuery={setQuery}
+        />
+        {query.trim() ? (
+          <ProjectResults query={query} language={language} t={t} />
+        ) : (
+          <ProjectCards t={t} />
+        )}
+      </section>
+    );
+  else if (page === "projects" && category)
+    content = (
+      <section className="page">
+        <a className="breadcrumb return-link" href="#/projects">
+          ← {t("All Projects")}
+        </a>
+        <h1>{t(category.name)}</h1>
+        <p className="subtitle">{t(category.description)}</p>
+        <ProjectList
+          category={category.id}
+          items={projects.filter((item) => item.category === category.id)}
+          language={language}
+          t={t}
+        />
       </section>
     );
   else if (page === "resume")
@@ -468,7 +401,7 @@ function App() {
         </a>
         <h1>{t("Resume")}</h1>
         <p className="subtitle">miraie · {t("Resume intro")}</p>
-        <aside className="note">{t("Resume placeholder")}</aside>
+        <aside className="resume-intro">{t("Resume placeholder")}</aside>
         {["Education", "Experience", "Skills"].map((section) => (
           <section key={section}>
             <hr className="about-divider" />
@@ -540,51 +473,34 @@ function App() {
         <p lang="en">Build with GPT-6 Astra</p>
       </section>
     );
-  else if (page === "post" && posts.some((p) => p.id === tag)) {
-    const p = posts.find((p) => p.id === tag);
+  else if (article) {
+    const lang = article.language === "zh" ? "zh-CN" : article.language;
     content = (
       <article className="page prose">
-        <a className="breadcrumb" href="#/blog">
-          ← {t("All Posts")}
-        </a>
-        <div className="article-meta">{p.date}</div>
-        <h1 lang={p.language === "zh" ? "zh-CN" : p.language}>{p.title}</h1>
-        <p
-          className="subtitle"
-          lang={p.language === "zh" ? "zh-CN" : p.language}
+        <a
+          className="breadcrumb"
+          href={category ? `#/projects/${category.id}` : "#/blog"}
         >
-          {p.summary}
-        </p>
-        <div className="article-tags">
-          {p.tags.map((t) => (
-            <a key={t} href={`#/blog/${t}`}>
-              # {t}
-            </a>
-          ))}
+          ← {t(category ? category.name : "All Posts")}
+        </a>
+        <div className="article-meta">
+          <time dateTime={article.publishedAt}>{article.publishedAt}</time>
         </div>
-        <MarkdownBody copy={p} language={language} t={t} />
-        <div className="article-end">{t("✦ Thanks for reading.")}</div>
-      </article>
-    );
-  } else if (page === "project" && projects.some((p) => p.id === tag)) {
-    const p = projects.find((p) => p.id === tag);
-    content = (
-      <article className="page prose">
-        <a className="breadcrumb" href="#/projects">
-          ← {t("All Projects")}
-        </a>
-        <h1>
-          {p.icon} {p.title}
-        </h1>
-        <p
-          className="subtitle"
-          lang={p.language === "zh" ? "zh-CN" : p.language}
-        >
-          {p.description}
+        <h1 lang={lang}>{article.title}</h1>
+        <p className="subtitle" lang={lang}>
+          {article.summary}
         </p>
-        <span className="badge">{t(p.status)}</span>
-        <h2>{t("About the project")}</h2>
-        <MarkdownBody copy={p} language={language} t={t} />
+        {page === "post" && (
+          <div className="article-tags">
+            {article.tags.map((tag) => (
+              <a key={tag} href={`#/blog/${tag}`}>
+                # {tag}
+              </a>
+            ))}
+          </div>
+        )}
+        <MarkdownBody copy={article} language={language} t={t} />
+        <div className="article-end">{t("✦ Thanks for reading.")}</div>
       </article>
     );
   } else
@@ -628,50 +544,22 @@ function App() {
             <span>💾</span>
             {profile.brand}
           </a>
-          <div className="settings">
-            <button
-              className="color-toggle"
-              aria-label={t("选择强调色")}
-              aria-expanded={palette}
-              onClick={() => setPalette(!palette)}
-            >
-              <span />
-            </button>
-            <button
-              className="theme-toggle"
-              aria-label={
-                theme === "dark" ? t("切换为浅色模式") : t("切换为深色模式")
-              }
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            >
-              <Icon type={theme === "dark" ? "sun" : "moon"} />
-            </button>
-          </div>
-          {palette && (
-            <div className="palette" aria-label={t("强调色选项")}>
-              {colors.map((c) => (
-                <button
-                  key={c.name}
-                  style={{ background: c.value }}
-                  aria-label={t(c.name)}
-                  aria-pressed={accent === c.value}
-                  onClick={() => {
-                    setAccent(c.value);
-                    setPalette(false);
-                  }}
-                >
-                  {accent === c.value ? "✓" : ""}
-                </button>
-              ))}
-            </div>
-          )}
+          <button
+            className="theme-toggle"
+            aria-label={
+              theme === "dark" ? t("切换为浅色模式") : t("切换为深色模式")
+            }
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          >
+            <Icon type={theme === "dark" ? "sun" : "moon"} />
+          </button>
         </div>
         <a
           className="sidebar-portrait"
           href="#/about"
           aria-label={t("About me")}
         >
-          <img src="/images/miraie.jpg" alt="miraie" width="220" height="220" />
+          <img src={portrait} alt={profile.name} width="160" height="160" />
         </a>
         <p className="sidebar-intro">
           {t("sidebarGreeting")} <a href="#/about">{profile.name}</a>.<br />
@@ -686,7 +574,6 @@ function App() {
               className={
                 page === id ||
                 (page === "post" && id === "blog") ||
-                (page === "note" && id === "notes") ||
                 (page === "project" && id === "projects")
                   ? "active"
                   : ""
@@ -729,15 +616,23 @@ function App() {
               <SocialIcon kind="instagram" />
             </a>
             <a
-              href="https://steamcommunity.com/profiles/76561199025590134/"
-              aria-label="Steam · miraie"
-              title="Steam"
+              href={profile.x}
+              aria-label="X · @Miraitowa5176"
+              title="X · @Miraitowa5176"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <SocialIcon kind="steam" />
+              <SocialIcon kind="x" />
             </a>
-            <span title={t("Keep growing")}>🌱</span>
+            <a
+              href={profile.bilibili}
+              aria-label={t("Bilibili")}
+              title={t("Bilibili")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <SocialIcon kind="bilibili" />
+            </a>
           </div>
           <div className="mini-links">
             <a
@@ -746,8 +641,6 @@ function App() {
             >
               {t("Resume")}
             </a>
-            <span>|</span>
-            <a href="#/notes">{t("Notes")}</a>
             <span>|</span>
             <a
               href="https://github.com/NormanJiang/Homepage_Miraie"
@@ -770,8 +663,6 @@ function App() {
               {t("Resume")}
             </a>
             <span aria-hidden="true">/</span>
-            <a href="#/notes">{t("Notes")}</a>
-            <span aria-hidden="true">/</span>
             <a
               href="https://github.com/NormanJiang/Homepage_Miraie"
               target="_blank"
@@ -780,21 +671,8 @@ function App() {
               {t("Source")}
             </a>
           </div>
-          <div className="desktop-footer-links">
-            <a href="#/blog">{t("Blog")}</a>
-            <a href="#/projects">{t("Projects")}</a>
-            <button
-              className="footer-contact"
-              onClick={() => setContactOpen(true)}
-            >
-              {t("Say hello")}
-            </button>
-          </div>
-          <p>
-            {t("Made with")} <span className="heart">♥</span> {t("by")}{" "}
-            {profile.name}
-            <br />
-            <small>{t("A small, independent corner of the internet.")}</small>
+          <p lang="en">
+            Proudly made <span className="heart">♥</span> by Miraie
           </p>
           <a
             className="back-top"
