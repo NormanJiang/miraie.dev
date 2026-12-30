@@ -53,6 +53,49 @@ test("automatically discovers translations and excludes draft bodies from search
     "zh",
   ]);
 });
+test("a project can appear on the blog with one body and search entry per language", (t) => {
+  const root = fixture(t);
+  const share = 'blog: true\ntags: ["语言学习", "英语"]';
+  write(root, "zh", share);
+  write(root, "en", share);
+  const { manifest, search, files } = readContent(root);
+  assert.equal(manifest.blog.length, 1);
+  assert.equal(manifest.blog[0], manifest.projects[0]);
+  assert.deepEqual(manifest.blog[0].tags, ["语言学习", "英语"]);
+  assert.deepEqual(search.map((item) => item.path), [
+    "/content/projects/example/en.md",
+    "/content/projects/example/zh.md",
+  ]);
+  assert.equal(files.length, 2);
+  write(root, "en", "draft: true", "PRIVATE TRANSLATION");
+  assert.doesNotMatch(JSON.stringify(readContent(root)), /PRIVATE TRANSLATION/);
+  write(root, "zh");
+  assert.equal(readContent(root).manifest.blog.length, 0);
+});
+
+test("blog posts validate primary tags and prevent duplicate routes", (t) => {
+  const root = fixture(t);
+  const share = 'blog: true\ntags: ["语言学习", "日语"]';
+  write(root, "zh", share.replace("语言学习", "MMD"));
+  assert.throws(() => readContent(root), /第一个标签.*语言学习/);
+  write(root, "zh", share);
+  write(root, "en");
+  assert.throws(() => readContent(root), /inBlog/);
+  write(root, "en", share);
+  const dir = path.join(root, "content/blog/example");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(
+    path.join(root, "content/projects/example/zh.md"),
+    path.join(dir, "zh.md"),
+  );
+  assert.throws(() => readContent(root), /同名博客/);
+  write(root, "zh");
+  write(root, "en");
+  const { manifest } = readContent(root);
+  assert.equal(manifest.blog[0].path, "/content/blog/example/zh.md");
+  assert.equal(manifest.projects[0].path, "/content/projects/example/zh.md");
+});
+
 test("only Chinese and English are available, even with an obsolete saved preference", () => {
   assert.deepEqual(
     languages.map(({ code }) => code),

@@ -14,24 +14,20 @@
 MYPAGE/
 ├─ update/                          交稿用的 Markdown 和配图
 ├─ content/
-│  ├─ blog/                         博客
-│  │  ├─ a-place-on-the-web/zh.md
-│  │  ├─ learning-in-public/zh.md
-│  │  ├─ small-details/zh.md
-│  │  └─ slow-weekend/zh.md
-│  └─ projects/                     项目记录
-│     ├─ jlpt-n2-review/
-│     │  ├─ zh.md
-│     │  └─ en.md
-│     └─ pte-review/
-│        ├─ zh.md
-│        └─ en.md
+│  ├─ blog/                         只出现在博客的文章（有稿件时新建）
+│  └─ projects/                     也可同步显示在博客
+│     ├─ furina-mmd/zh.md
+│     ├─ jlpt-n2-review/            zh.md 和 en.md
+│     ├─ pte-review/                zh.md 和 en.md
+│     └─ toefl-review/zh.md
 ├─ public/images/projects/          项目配图和成绩图
 ├─ preview.bat                      打开本地构建预览
 └─ note_update.md                   这份说明
 ```
 
 每个文件夹对应一篇文章，`zh.md` 是中文，`en.md` 是英文。只写其中一种语言也可以。
+
+目前博客的四篇文章都来自 `content/projects/`。修改项目里的原稿后，博客、首页最新文章和项目页会一同更新。全站搜索只显示一次，项目页搜索仍然打开项目版本。
 
 ## 2. 修改已有内容
 
@@ -88,49 +84,51 @@ draft: false
 | `cover` | 项目列表封面，可填该项目图片目录里的文件名或以 `/images/` 开头的路径 |
 | `coverAlt` | 描述图片的简短文字，方便使用屏幕阅读器的读者 |
 | `coverFit` | `cover` 居中铺满，`contain` 完整显示并用白底留边 |
+| `blog` | 项目填 `true` 就会同步到博客。省略或填 `false` 则只出现在项目中 |
+| `tags` | 同步到博客时，第一项填主标签，后面填副标签。详见第 4 节 |
 | `draft` | `true` 隐藏，`false` 显示，不加引号 |
 
-## 4. 新增一篇博客
+## 4. 把文章放进博客
 
-在 `content/blog` 新建文件夹，如 `my-weekend`，然后创建 `zh.md`：
+**已经有项目原稿时**，直接在项目 Markdown 开头的配置里加上这几行即可。以下是 N2 的例子。
+
+```yaml
+blog: true
+icon: "📖"
+tags: ["语言学习", "日语"]
+```
+
+`category` 决定项目板块，`tags` 第一项是对应的博客主标签，后面的副标签用于进一步筛选。点击博客顶部的主标签可以查看它的副标签。英文版也请填写相同的中文标签，网站会切换显示语言。
+
+| 文章 | `category` | `tags` |
+| --- | --- | --- |
+| JLPT N2 | `language-learning` | `["语言学习", "日语"]` |
+| PTE、托福 | `language-learning` | `["语言学习", "英语"]` |
+| 芙宁娜 | `models-mmd` | `["MMD", "原神"]` |
+
+例如托福只有一份[中文原稿](content/projects/toefl-review/zh.md)，对应的两个网址是 `#/project/toefl-review` 和 `#/post/toefl-review`。不要再往 `content/blog` 复制同名文件夹，否则两个博客地址会冲突。
+
+**只写博客时**，可以新建 `content/blog/listening-practice/zh.md`，使用下面的模板。
 
 ```markdown
 ---
-title: "我的周末"
-summary: "散步、阅读和一些新的想法。"
-category: life
-publishedAt: "2026-11-17"
-updatedAt: "2026-11-17"
-icon: "☕"
-tags: [生活, 阅读]
+title: "日语听力练习"
+summary: "记下这周听写时漏掉的几个词。"
+category: language-learning
+publishedAt: "2026-12-30"
+icon: "🎧"
+tags: ["语言学习", "日语"]
 draft: false
 ---
 
-今天想记录一些屏幕之外的事情。
-
-## 散步
-
-在这里写你的故事。
-
-## 阅读
-
-在这里写你的读书感想。
+在这里写正文。
 ```
 
-博客分类沿用现有四个分类：
-
-| 网站分类 | `category` |
-| --- | --- |
-| 从基础开始 | `learning` |
-| 深入探索 | `building` |
-| 动手创造 | `making` |
-| 代码之外 | `life` |
-
-`icon` 是文章列表的小图标，可以换成一个 emoji。`tags` 是标签列表，用英文逗号分隔。博客按发布日期从新到旧排列，新增年份的文章也会正常显示。网址是 `#/post/my-weekend`。
+`icon` 是列表里的小图标。博客按发布日期从新到旧排列，示例文章的网址是 `#/post/listening-practice`。
 
 ## 5. 维护中英文版本
 
-在同一文件夹内把 `zh.md` 复制为 `en.md`，然后翻译标题、简介和正文。两个文件的 `category`、`publishedAt`、`updatedAt` 必须一致。图片可以共用，也可以分别指定。
+在同一文件夹内把 `zh.md` 复制为 `en.md`，然后翻译标题、简介和正文。两个文件的 `category`、`publishedAt`、`updatedAt` 和 `blog` 必须一致。图片可以共用，也可以分别指定。
 
 网站不会自动翻译新文章。缺少某个语言版本时会展示现有版本并说明原因。某个文件设为 `draft: true` 时，该版本不会加入搜索和构建结果。要整篇撤下，需将两个版本都设为草稿。
 
@@ -184,7 +182,7 @@ draft: false
 
 ## 7. 成绩图与个人资料
 
-PTE 和 JLPT N2 的四张成绩图保存在 `public/images/projects`。正文和图表里的数字需要分别更新。如需重新生成成绩图，修改 `scripts/create-score-charts.mjs` 中的分数后运行 `node scripts/create-score-charts.mjs`。这个命令会覆盖现有的四张成绩图。
+托福与 N2 的分数直接写在文章的 Markdown 表格里。PTE 仍使用 `public/images/projects` 中的中英文成绩图，如需调整请一起修改正文和图表。`scripts/create-score-charts.mjs` 会覆盖 PTE 和旧版 N2 的四张 SVG 图。
 
 个人资料和社交链接在 `src/data.js`，菜单文案在 `src/i18n.js`。
 

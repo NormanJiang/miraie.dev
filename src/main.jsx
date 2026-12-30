@@ -132,7 +132,16 @@ function App() {
     ).locale;
   }, [language]);
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
-  const [theme, setTheme] = useState(() => saved("garden-theme", "dark"));
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || "light",
+  );
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try {
+      localStorage.setItem("garden-theme-choice", next);
+    } catch {}
+  }
   const [contactOpen, setContactOpen] = useState(false);
   const [query, setQuery] = useState("");
   useEffect(() => {
@@ -145,12 +154,12 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("garden-theme", theme);
-    } catch {}
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(root).getPropertyValue("--bg").trim();
   }, [theme]);
-  const [page = "home", tag] = route.split("/").filter(Boolean);
+  const [page = "home", tag, detail] = route.split("/").filter(Boolean);
   const article =
     page === "post"
       ? posts.find(({ id }) => id === tag)
@@ -164,7 +173,7 @@ function App() {
   );
   const pageName = nav.find(([id]) => id === page)?.[2];
   let pageTitle = t(pageName || "Page not found.");
-  if (page === "home") pageTitle = profile.name;
+  if (page === "home") pageTitle = profile.brand;
   else if (page === "resume") pageTitle = t("Resume");
   else if (article) pageTitle = article.title;
   else if (page === "projects" && tag)
@@ -192,19 +201,27 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, [page, tag, contactOpen]);
-  const filtered = posts.filter(
-    (p) =>
-      (!tag || p.category === tag || p.tags.includes(tag)) &&
-      `${p.title} ${p.summary} ${p.tags.join(" ")}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
+  const shelf = shelves.find(({ id }) => id === tag);
+  const subtag = page === "blog" ? detail : undefined;
+  const onShelf = tag ? posts.filter((p) => p.category === tag) : posts;
+  const topics = [...new Set(onShelf.flatMap((p) => p.tags.slice(1)))];
+  const topic = topics.find((name) => encodeURIComponent(name) === subtag);
+  const filtered = onShelf.filter((post) => {
+    if (subtag && !post.tags.slice(1).includes(topic)) return false;
+    return [
+      post.title,
+      post.summary,
+      post.id.replaceAll("-", " "),
+      ...post.tags,
+      ...post.tags.map((name) => t(name)),
+    ].join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  });
   function PostList({ items = posts }) {
     return (
       <div className="post-list">
         {items.map((p) => (
           <a className="post-row" href={`#/post/${p.id}`} key={p.id}>
-            <span className="post-icon">{p.icon}</span>
+            <span className="post-icon" aria-hidden="true">{p.icon}</span>
             <span className="post-info">
               <strong lang={p.language === "zh" ? "zh-CN" : p.language}>
                 {p.title}
@@ -213,6 +230,7 @@ function App() {
                 {new Date(p.publishedAt + "T12:00:00").toLocaleDateString(
                   languages.find((item) => item.code === language).locale,
                   {
+                    year: "numeric",
                     month: "long",
                     day: "numeric",
                   },
@@ -220,8 +238,8 @@ function App() {
               </time>
             </span>
             <span className="tags">
-              {p.tags.map((t) => (
-                <span key={t}># {t}</span>
+              {p.tags.map((name) => (
+                <span key={name}># {t(name)}</span>
               ))}
             </span>
           </a>
@@ -253,7 +271,7 @@ function App() {
               <div>
                 <span>{t("LEARN")}</span>
                 <p>
-                  <a href="#/blog/learning">{t("保持好奇")}</a>
+                  <a href="#/blog/language-learning">{t("保持好奇")}</a>
                   {t("learnBody")}
                 </p>
               </div>
@@ -274,7 +292,7 @@ function App() {
               <div>
                 <span>{t("LIVE")}</span>
                 <p>
-                  <a href="#/blog/life">{t("认真生活")}</a>
+                  <a href="#/about">{t("认真生活")}</a>
                   {t("liveBody")}
                 </p>
               </div>
@@ -323,7 +341,7 @@ function App() {
         <span className="breadcrumb" aria-hidden="true">
           &nbsp;
         </span>
-        <h1>{t(shelves.find((s) => s.id === tag)?.name || "Blog")}</h1>
+        <h1>{t("Blog")}</h1>
         <PageSearch
           label={t("搜索文章")}
           placeholder={t("搜索文章、主题或关键词…")}
@@ -331,22 +349,48 @@ function App() {
           setQuery={setQuery}
         />
         <div className="filters">
-          <a className={!tag ? "selected" : ""} href="#/blog">
+          <a
+            className={!tag ? "selected" : ""}
+            aria-current={!tag ? "page" : undefined}
+            href="#/blog"
+          >
             {t("全部文章")}
           </a>
           {shelves.map((s) => (
             <a
               key={s.id}
               className={tag === s.id ? "selected" : ""}
+              aria-current={tag === s.id ? "page" : undefined}
               href={`#/blog/${s.id}`}
             >
               {t(s.label)}
             </a>
           ))}
         </div>
+        {shelf && (
+          <div className="subfilters">
+            {topics.map((name) => (
+              <a
+                key={name}
+                aria-current={topic === name ? "page" : undefined}
+                href={
+                  topic === name
+                    ? `#/blog/${tag}`
+                    : `#/blog/${tag}/${encodeURIComponent(name)}`
+                }
+              >
+                # {t(name)}
+              </a>
+            ))}
+          </div>
+        )}
         <div className="archive-title">
-          <h2>{t("All Posts")}</h2>
-          <span>{t("postCount", { count: filtered.length })}</span>
+          <h2>{t(topic || shelf?.label || "All Posts")}</h2>
+          <span role="status">
+            {t(filtered.length === 1 ? "onePost" : "postCount", {
+              count: filtered.length,
+            })}
+          </span>
         </div>
         {filtered.length ? (
           <PostList items={filtered} />
@@ -400,7 +444,7 @@ function App() {
           {t("Home")} /
         </a>
         <h1>{t("Resume")}</h1>
-        <p className="subtitle">miraie · {t("Resume intro")}</p>
+        <p className="subtitle">{profile.name} · {t("Resume intro")}</p>
         <aside className="resume-intro">{t("Resume placeholder")}</aside>
         {["Education", "Experience", "Skills"].map((section) => (
           <section key={section}>
@@ -490,16 +534,30 @@ function App() {
         <p className="subtitle" lang={lang}>
           {article.summary}
         </p>
-        {page === "post" && (
+        {article.inBlog && (
           <div className="article-tags">
-            {article.tags.map((tag) => (
-              <a key={tag} href={`#/blog/${tag}`}>
-                # {tag}
+            {article.tags.map((name, index) => (
+              <a
+                key={name}
+                href={
+                  index === 0
+                    ? `#/blog/${article.category}`
+                    : `#/blog/${article.category}/${encodeURIComponent(name)}`
+                }
+              >
+                # {t(name)}
               </a>
             ))}
           </div>
         )}
-        <MarkdownBody copy={article} language={language} t={t} />
+        <MarkdownBody
+          key={`${page}/${article.path}`}
+          copy={article}
+          language={language}
+          page={page}
+          section={detail}
+          t={t}
+        />
         <div className="article-end">{t("✦ Thanks for reading.")}</div>
       </article>
     );
@@ -541,7 +599,7 @@ function App() {
       <aside className="sidebar">
         <div className="brand-row">
           <a className="brand" href="#/">
-            <span>💾</span>
+            <img src="/favicon.svg?v=floppy" width="22" height="22" alt="" />
             {profile.brand}
           </a>
           <button
@@ -549,7 +607,7 @@ function App() {
             aria-label={
               theme === "dark" ? t("切换为浅色模式") : t("切换为深色模式")
             }
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={toggleTheme}
           >
             <Icon type={theme === "dark" ? "sun" : "moon"} />
           </button>
@@ -562,7 +620,11 @@ function App() {
           <img src={portrait} alt={profile.name} width="160" height="160" />
         </a>
         <p className="sidebar-intro">
-          {t("sidebarGreeting")} <a href="#/about">{profile.name}</a>.<br />
+          {t("sidebarGreeting")}
+          {language === "en" && " "}
+          <a href="#/about">{profile.name}</a>
+          {language === "en" ? "." : "。"}
+          <br />
           {t("Welcome to my digital garden.")}
           <br />
           {t("A place to learn, build, and grow.")} 🌱
@@ -642,11 +704,7 @@ function App() {
               {t("Resume")}
             </a>
             <span>|</span>
-            <a
-              href="https://github.com/NormanJiang/Homepage_Miraie"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={profile.source} target="_blank" rel="noopener noreferrer">
               {t("Source")}
             </a>
           </div>
@@ -663,11 +721,7 @@ function App() {
               {t("Resume")}
             </a>
             <span aria-hidden="true">/</span>
-            <a
-              href="https://github.com/NormanJiang/Homepage_Miraie"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={profile.source} target="_blank" rel="noopener noreferrer">
               {t("Source")}
             </a>
           </div>

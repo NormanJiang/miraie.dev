@@ -4,6 +4,9 @@ summary: >-
   An overall 86/90 and speaking score of 90, revisited through fluency,
   note-taking, writing checks, and time management.
 category: language-learning
+blog: true
+icon: "🎙️"
+tags: ["语言学习", "英语"]
 cover: /images/projects/pte-cover.png
 coverAlt: "Pearson PTE logo"
 coverFit: contain
@@ -66,9 +69,3 @@ After this review, I would rather use a small repeatable loop than search for an
 | Repeat | Return to the task and check whether the improvement is repeatable. |
 
 The overall 86 and speaking 90 are part of this study record. The more lasting value is being able to express myself clearly, understand accurately, and know how to improve.
-
-## Original study records
-
-Based on my archived Notion pages and the related subpages listed here. The originals may require access permission.
-
-- [Pearson’s PTE · Notion](https://app.notion.com/p/27ab7eae9fa980ed8295cfa95f168f5b)

@@ -2,7 +2,7 @@
 
 # Personal Digital Garden
 
-站点名称与作者名称为 `miraie`。右上角的“文/A”菜单可以切换中文和英文。首次打开时，首选语言为中文的浏览器显示中文，其余显示英文。手动选择后，浏览器会记住选择。遇到已失效的旧偏好时，网站重新按浏览器首选语言显示。
+站点名称为 `Miraie.dev`，作者为 `Miraie`。右上角的“文/A”菜单可以切换中文和英文。首次打开时，首选语言为中文的浏览器显示中文，其余显示英文。手动选择后，浏览器会记住选择。遇到已失效的旧偏好时，网站重新按浏览器首选语言显示。
 
 翻译文案集中在 `src/i18n.js`，语言菜单组件为 `src/LanguageSwitcher.jsx`。新增固定界面文案时，请同时填写中英文版本。
 
@@ -44,16 +44,16 @@ npm.cmd run build
 - `src/main.jsx`：页面结构、导航、搜索、主题交互。
 - `src/styles.css`：配色、排版及响应式布局。
 - `index.html`：网页语言、搜索引擎摘要、默认标题。
-- `public/favicon.svg`：站点图标。
+- `public/favicon.svg` 是左上角的品牌图标和浏览器标签页共用的软盘图标。
 
-每篇文章对应 `content/blog/` 或 `content/projects/` 中的一个文件夹，可放 `zh.md` 和 `en.md`。项目记录的 `category` 填 `language-learning`（语言学习）或 `models-mmd`（模型与MMD）。搜索结果会链接到相应的板块和正文。
+每篇文章在 `content/blog/` 或 `content/projects/` 里有一个文件夹，可放 `zh.md` 和 `en.md`。项目原稿加上 `blog: true` 和有序的 `tags` 即可同步到博客。主标签「语言学习」对应 `language-learning`，「MMD」对应 `models-mmd`。当前四篇文章都在 `content/projects/` 维护。
 
 ## 已实现
 
 首页、文章归档、关键词搜索、分类筛选、文章详情、项目板块及详情、关于页面、深浅色模式、固定粉红强调色、浏览器本地保存主题偏好、移动端导航、键盘焦点与跳至正文。
 
-默认深色风格，使用本地汉仪文黑字体。侧栏头像使用根目录的 `Anna Yanami’s Winking Paper Portrait.png`。像素小芽、书本和立方体均使用内联 SVG 绘制。
+默认使用浅色主题，手动切换后浏览器会记住选择。网站使用本地汉仪文黑字体。侧栏头像使用根目录的 `Anna Yanami’s Winking Paper Portrait.png`。像素小芽、书本和立方体均使用内联 SVG 绘制。
 
 ## 设计来源
 
-参考站：https://www.taniarascia.com/ 。复现其深色数字花园风格、固定侧栏、内容排版和主题交互；页面文案与像素插图为本项目示例，没有复制原作者的个人身份、文章全文或专属插图。
+布局参考 https://www.taniarascia.com/ 。本站使用固定侧栏、文章列表和像素插图，文章由 Miraie 提供。

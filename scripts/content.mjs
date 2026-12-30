@@ -107,12 +107,21 @@ export function readContent(root = process.cwd()) {
         if (
           data.tags !== undefined &&
           (!Array.isArray(data.tags) ||
-            data.tags.some((t) => typeof t !== "string"))
+            data.tags.some((t) => typeof t !== "string" || !t.trim()))
         )
-          fail("tags 请使用文字列表，如 [学习, 随笔]");
+          fail("tags 请使用文字列表，如 [语言学习, 日语]");
+        if (data.blog !== undefined && typeof data.blog !== "boolean")
+          fail("blog 必须为 true 或 false，不能加引号");
+        const inBlog = kind === "blog" || data.blog === true;
+        if (inBlog) {
+          const shelf = shelves.find(({ id }) => id === data.category);
+          if (!shelf || data.tags?.[0] !== shelf.label)
+            fail(`tags 的第一个标签应为 ${shelf?.label || "已配置的博客主标签"}`);
+        }
         const publishedAt = date("publishedAt");
         const meta = {
           id,
+          inBlog,
           language: lang,
           title: data.title,
           summary: data.summary,
@@ -176,18 +185,26 @@ export function readContent(root = process.cwd()) {
           .replace(/&gt;/g, ">")
           .replace(/\s+/g, " ")
           .trim();
-        search.push({ kind, id, language: lang, text: plain });
+        search.push({ path: meta.path, text: plain });
       }
       const versions = Object.values(translations);
       if (!versions.length) continue;
       const base = translations.zh || translations.en;
       for (const version of versions)
-        for (const key of ["category", "publishedAt", "updatedAt"])
+        for (const key of ["category", "publishedAt", "updatedAt", "inBlog"])
           if (version[key] !== base[key])
             throw Error(`content/${kind}/${id}: 各语言版本的 ${key} 必须一致`);
       result[kind].push({ ...base, translations });
     }
-    result[kind].sort(
+  }
+  // Both URLs use the same translations, body imports and search text.
+  for (const project of result.projects.filter((item) => item.inBlog)) {
+    if (result.blog.some(({ id }) => id === project.id))
+      throw Error(`content/projects/${project.id}: 与同名博客网址冲突`);
+    result.blog.push(project);
+  }
+  for (const items of Object.values(result)) {
+    items.sort(
       (a, b) =>
         b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id),
     );

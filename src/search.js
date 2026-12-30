@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { profile, projectCategories, shelves } from "./data.js";
+import { profile, projectCategories } from "./data.js";
 import { translator } from "./i18n.js";
 import { localizedContent } from "./content.js";
 
@@ -23,21 +23,29 @@ export function highlightParts(text, query) {
 }
 
 // Derived from authored content: newly added posts and projects are indexed automatically.
-export async function contentIndex(language = "en") {
+export async function contentIndex(language = "en", scope) {
   const t = translator(language);
   const { default: index } = await import("virtual:content-search");
-  const text = (kind, id, lang) =>
-    index.find(
-      (item) => item.kind === kind && item.id === id && item.language === lang,
-    )?.text || "";
+  const bodies = new Map(index.map(({ path, text }) => [path, text]));
+  const articleFields = (p) => ({
+    title: p.title,
+    language: p.language === "zh" ? "zh-CN" : p.language,
+    text: [p.summary, bodies.get(p.path), ...p.tags.map((tag) => t(tag))].join(" "),
+    keywords: [
+      p.id.replaceAll("-", " "),
+      ...p.tags.map((tag) => `#${tag}`),
+      t(projectCategories.find(({ id }) => id === p.category)?.name || ""),
+    ].join(" "),
+  });
   const posts = localizedContent("blog", language);
-  const projects = localizedContent("projects", language);
+  // In global search show a shared article once. Project search keeps its project URL.
+  const projects = localizedContent("projects", language).filter(
+    (item) => scope === "Projects" || !item.inBlog,
+  );
   return [
     ...posts.map((p) => ({
       id: `post-${p.id}`,
-      title: p.title,
-      text: [p.summary, text("blog", p.id, p.language), ...p.tags].join(" "),
-      language: p.language === "zh" ? "zh-CN" : p.language,
+      ...articleFields(p),
       href: `#/post/${p.id}`,
       type: "Blog",
     })),
@@ -53,25 +61,9 @@ export async function contentIndex(language = "en") {
     ...projects.map((p) => ({
       project: p,
       id: `project-${p.id}`,
-      title: p.title,
-      keywords: [
-        p.id.replaceAll("-", " "),
-        t(projectCategories.find(({ id }) => id === p.category).name),
-        ...p.tags.map((tag) => `#${tag}`),
-      ].join(" "),
-      text: [p.summary, text("projects", p.id, p.language), ...p.tags].join(
-        " ",
-      ),
-      language: p.language === "zh" ? "zh-CN" : p.language,
+      ...articleFields(p),
       href: `#/project/${p.id}`,
       type: "Projects",
-    })),
-    ...shelves.map((s) => ({
-      id: `shelf-${s.id}`,
-      title: s.name,
-      text: `${s.label} ${s.description}`,
-      href: `#/blog/${s.id}`,
-      type: "Blog",
     })),
     {
       id: "about",
@@ -93,7 +85,7 @@ export async function contentIndex(language = "en") {
 export async function searchContent(query, language = "en", scope) {
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
-  return (await contentIndex(language))
+  return (await contentIndex(language, scope))
     .filter((item) => !scope || item.type === scope)
     .map((item) => {
       const title = item.title.toLocaleLowerCase();

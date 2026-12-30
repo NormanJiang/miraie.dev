@@ -2,6 +2,9 @@
 title: 我的 PTE 复盘：把表达稳定下来，把时间留给检查
 summary: 总分 86/90、口语 90。回看模考后的提醒，整理流利表达、笔记节奏、写作检查与时间分配。
 category: language-learning
+blog: true
+icon: "🎙️"
+tags: ["语言学习", "英语"]
 cover: /images/projects/pte-cover.png
 coverAlt: "培生 PTE 考试标志"
 coverFit: contain
@@ -64,9 +67,3 @@ WFD 被我放在突出位置，记录了把句子拆成 3—4 段、记笔记等
 | 再做 | 回到相同任务，确认修正能否稳定复现。 |
 
 86 分和口语 90 分属于这段经历的记录。对以后的学习更有价值的，是我能否清楚表达、准确理解，并知道自己该如何改进。
-
-## 原始学习记录
-
-整理自我的 Notion 归档及上述相关子页；原始页面可能需要访问权限。
-
-- [Pearson’s PTE · Notion](https://app.notion.com/p/27ab7eae9fa980ed8295cfa95f168f5b)

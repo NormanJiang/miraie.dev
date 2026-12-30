@@ -133,33 +133,14 @@ export const messages = {
     "A little corner of the internet.",
   ],
   "Make yourself at home.": ["请随意逛逛。", "Make yourself at home."],
-  Fundamentals: ["基础知识", "Fundamentals"],
-  "Deep dives": ["深入探索", "Deep dives"],
-  "Making things": ["动手创造", "Making things"],
-  "Off the clock": ["闲暇时光", "Off the clock"],
-  从基础开始: ["从基础开始", "Start with the basics"],
-  深入探索: ["深入探索", "Explore further"],
-  代码之外: ["代码之外", "Beyond code"],
-  "把复杂的事情拆开，一点一点弄明白。这里收集学习过程中的笔记、方法与心得。": [
-    "把复杂的事情拆开，一点一点弄明白。这里收集学习过程中的笔记、方法与心得。",
-    "Breaking complex things down, one piece at a time. Notes, methods, and lessons from learning.",
-  ],
-  "留一点时间给好奇心。沿着一个问题往下走，记录那些值得反复琢磨的细节。": [
-    "留一点时间给好奇心。沿着一个问题往下走，记录那些值得反复琢磨的细节。",
-    "Making time for curiosity. Following questions deeper and documenting the details worth revisiting.",
-  ],
-  "从一个小想法，到一个可以使用的东西。关于个人网站、小工具和有趣的实验。": [
-    "从一个小想法，到一个可以使用的东西。关于个人网站、小工具和有趣的实验。",
-    "From a small idea to something useful. Personal websites, little tools, and playful experiments.",
-  ],
-  "屏幕以外也有很多值得记录的事。读过的书、走过的路，以及平凡日子的闪光。": [
-    "屏幕以外也有很多值得记录的事。读过的书、走过的路，以及平凡日子的闪光。",
-    "There is plenty to remember beyond the screen: books, walks, and bright moments in ordinary days.",
-  ],
+  语言学习: ["语言学习", "Language Learning"],
+  英语: ["英语", "English"],
+  日语: ["日语", "Japanese"],
+  原神: ["原神", "Genshin Impact"],
   搜索文章: ["搜索文章", "Search posts"],
   "搜索文章、主题或关键词…": [
     "搜索文章、主题或关键词…",
-    "Search posts, topics, or keywords…",
+    "Search posts or tags…",
   ],
   "Search projects": ["搜索项目", "Search projects"],
   "Project search hint": [
@@ -171,7 +152,8 @@ export const messages = {
     "No projects found. Try another keyword.",
   ],
   全部文章: ["全部文章", "All posts"],
-  postCount: ["{count} 篇文章 · 示例内容", "{count} posts · Sample content"],
+  postCount: ["{count} 篇文章", "{count} posts"],
+  onePost: ["1 篇文章", "1 post"],
   "没有找到相关的文章。试试其他关键词？": [
     "没有找到相关的文章。试试其他关键词？",
     "No posts found. Try another keyword?",
@@ -185,19 +167,12 @@ export const messages = {
     "联系方式暂未公开。",
     "Contact details are not public yet.",
   ],
-  "这是一份待填写的个人介绍。姓名、简介、联系方式与示例文章均可在源码的内容配置文件中修改。":
-    [
-      "个人简介、联系方式与示例文章均可在源码的内容配置文件中修改。",
-      "The introduction, contact details, and sample posts can be edited in the content configuration file.",
-    ],
   "About this website": ["关于本站", "About this website"],
   设计致敬: ["设计致敬", "Design inspired by"],
   "的个人网站：简单的布局、舒适的阅读节奏，以及一点复古的趣味。": [
     "的个人网站：简单的布局、舒适的阅读节奏，以及一点复古的趣味。",
     "’s personal website: simple layouts, comfortable reading, and a touch of retro charm.",
   ],
-  示例文章: ["示例文章", "Sample post"],
-  "2 min read": ["阅读约 2 分钟", "2 min read"],
   "✦ Thanks for reading.": ["✦ 感谢阅读。", "✦ Thanks for reading."],
   "← 返回文章列表": ["← 返回文章列表", "← Back to posts"],
   "Page not found.": ["页面不存在。", "Page not found."],
