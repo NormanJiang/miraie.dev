@@ -3,7 +3,7 @@ title: "FM-25.12 よくやった！ N2备考小记"
 summary: "欢迎来到 FM-25.12 有关N2备考经历的记录"
 category: language-learning
 blog: true
-icon: "📖"
+aiGenerated: false
 tags: ["语言学习", "日语"]
 cover: /images/projects/jlpt-n2-cover.png
 coverAlt: "日本语能力测试 JLPT 标志"

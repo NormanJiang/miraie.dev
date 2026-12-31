@@ -3,7 +3,7 @@ title: "FM-26.12 I took TOEFL！新托福不完全指南"
 summary: "One small step at a time！"
 category: language-learning
 blog: true
-icon: "🎧"
+aiGenerated: false
 tags: ["语言学习", "英语"]
 cover: "cover.jpg"
 coverAlt: "ETS TOEFL 托福考试标志"

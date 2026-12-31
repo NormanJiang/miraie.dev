@@ -3,7 +3,7 @@ title: "FM-25.12 よくやった！ Notes on studying for the JLPT N2"
 summary: "Welcome to FM-25.12, my account of getting ready for the N2."
 category: language-learning
 blog: true
-icon: "📖"
+aiGenerated: false
 tags: ["语言学习", "日语"]
 cover: /images/projects/jlpt-n2-cover.png
 coverAlt: "Japanese-Language Proficiency Test logo"

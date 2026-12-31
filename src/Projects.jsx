@@ -1,8 +1,9 @@
 import React from "react";
 import { projectCategories } from "./data";
 import { useSearchResults } from "./search";
+import ArticleMeta from "./ArticleMeta";
 
-function ProjectArt({ category }) {
+export function ProjectArt({ category }) {
   return (
     <svg
       className="project-art"
@@ -122,7 +123,6 @@ export function ProjectList({ category, items, language, t }) {
         <p>{t("No projects yet")}</p>
       </div>
     );
-  const date = new Intl.DateTimeFormat(language, { dateStyle: "long" });
   return (
     <div className="project-list">
       {items.map((item) => (
@@ -132,9 +132,7 @@ export function ProjectList({ category, items, language, t }) {
           href={`#/project/${item.id}`}
         >
           <div className="project-entry-copy">
-            <time dateTime={item.publishedAt}>
-              {date.format(new Date(`${item.publishedAt}T12:00:00`))}
-            </time>
+            <ArticleMeta article={item} language={language} t={t} />
             <h2 lang={item.language}>{item.title}</h2>
             <p lang={item.language}>{item.summary}</p>
             <span className="project-link">{t("Read more")} →</span>

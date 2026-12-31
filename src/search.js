@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { profile, projectCategories } from "./data.js";
 import { translator } from "./i18n.js";
 import { localizedContent } from "./content.js";
+import { albums } from "../content/albums.js";
 
 // Escape literal query terms so punctuation is never interpreted as a regex.
 export function highlightParts(text, query) {
@@ -33,6 +34,7 @@ export async function contentIndex(language = "en", scope) {
     text: [p.summary, bodies.get(p.path), ...p.tags.map((tag) => t(tag))].join(" "),
     keywords: [
       p.id.replaceAll("-", " "),
+      p.aiGenerated ? t("AI generated") : "",
       ...p.tags.map((tag) => `#${tag}`),
       t(projectCategories.find(({ id }) => id === p.category)?.name || ""),
     ].join(" "),
@@ -64,6 +66,15 @@ export async function contentIndex(language = "en", scope) {
       ...articleFields(p),
       href: `#/project/${p.id}`,
       type: "Projects",
+    })),
+    ...albums.map((album) => ({
+      id: `album-${album.id}`,
+      title: album.title[language],
+      keywords: [t("Albums"), album.title.zh, album.title.en].join(" "),
+      text: album.rows.flat().map((photo) => photo[language]).join(" · "),
+      href: `#/albums/${album.id}`,
+      type: "Albums",
+      language: language === "zh" ? "zh-CN" : language,
     })),
     {
       id: "about",

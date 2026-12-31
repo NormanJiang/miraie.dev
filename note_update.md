@@ -86,6 +86,7 @@ draft: false
 | `coverFit` | `cover` 居中铺满，`contain` 完整显示并用白底留边 |
 | `blog` | 项目填 `true` 就会同步到博客。省略或填 `false` 则只出现在项目中 |
 | `tags` | 同步到博客时，第一项填主标签，后面填副标签。详见第 4 节 |
+| `aiGenerated` | 填 `true` 会在首页、博客和项目的文章列表以及正文页显示「AI生成」。填 `false` 或省略就不显示 |
 | `draft` | `true` 隐藏，`false` 显示，不加引号 |
 
 ## 4. 把文章放进博客
@@ -94,7 +95,7 @@ draft: false
 
 ```yaml
 blog: true
-icon: "📖"
+aiGenerated: false
 tags: ["语言学习", "日语"]
 ```
 
@@ -116,7 +117,7 @@ title: "日语听力练习"
 summary: "记下这周听写时漏掉的几个词。"
 category: language-learning
 publishedAt: "2026-12-30"
-icon: "🎧"
+aiGenerated: false
 tags: ["语言学习", "日语"]
 draft: false
 ---
@@ -124,11 +125,11 @@ draft: false
 在这里写正文。
 ```
 
-`icon` 是列表里的小图标。博客按发布日期从新到旧排列，示例文章的网址是 `#/post/listening-practice`。
+博客图标随主标签自动选择，语言学习用项目里的像素书本，MMD 用像素立方体。博客按发布日期从新到旧排列，示例文章的网址是 `#/post/listening-practice`。
 
 ## 5. 维护中英文版本
 
-在同一文件夹内把 `zh.md` 复制为 `en.md`，然后翻译标题、简介和正文。两个文件的 `category`、`publishedAt`、`updatedAt` 和 `blog` 必须一致。图片可以共用，也可以分别指定。
+在同一文件夹内把 `zh.md` 复制为 `en.md`，然后翻译标题、简介和正文。两个文件的 `category`、`publishedAt`、`updatedAt`、`blog` 和 `aiGenerated` 必须一致。图片可以共用，也可以分别指定。
 
 网站不会自动翻译新文章。缺少某个语言版本时会展示现有版本并说明原因。某个文件设为 `draft: true` 时，该版本不会加入搜索和构建结果。要整篇撤下，需将两个版本都设为草稿。
 

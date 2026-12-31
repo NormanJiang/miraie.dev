@@ -3,7 +3,7 @@ title: 我的 PTE 复盘：把表达稳定下来，把时间留给检查
 summary: 总分 86/90、口语 90。回看模考后的提醒，整理流利表达、笔记节奏、写作检查与时间分配。
 category: language-learning
 blog: true
-icon: "🎙️"
+aiGenerated: true
 tags: ["语言学习", "英语"]
 cover: /images/projects/pte-cover.png
 coverAlt: "培生 PTE 考试标志"

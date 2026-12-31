@@ -73,6 +73,23 @@ test("a project can appear on the blog with one body and search entry per langua
   assert.equal(readContent(root).manifest.blog.length, 0);
 });
 
+test("AI disclosure is opt-in and matches across lists and translations", (t) => {
+  const root = fixture(t);
+  const shared = 'blog: true\ntags: ["语言学习", "英语"]';
+  write(root, "zh", shared);
+  assert.equal(readContent(root).manifest.blog[0].aiGenerated, false);
+  write(root, "zh", shared + '\naiGenerated: "false"');
+  assert.throws(() => readContent(root), /aiGenerated/);
+  const flagged = shared + "\naiGenerated: true";
+  write(root, "zh", flagged);
+  write(root, "en", shared);
+  assert.throws(() => readContent(root), /aiGenerated/);
+  write(root, "en", flagged);
+  const { projects, blog } = readContent(root).manifest;
+  assert.equal(projects[0].translations.en.aiGenerated, true);
+  assert.equal(blog[0].translations.zh.aiGenerated, true);
+});
+
 test("blog posts validate primary tags and prevent duplicate routes", (t) => {
   const root = fixture(t);
   const share = 'blog: true\ntags: ["语言学习", "日语"]';

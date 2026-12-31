@@ -112,6 +112,8 @@ export function readContent(root = process.cwd()) {
           fail("tags 请使用文字列表，如 [语言学习, 日语]");
         if (data.blog !== undefined && typeof data.blog !== "boolean")
           fail("blog 必须为 true 或 false，不能加引号");
+        if (data.aiGenerated !== undefined && typeof data.aiGenerated !== "boolean")
+          fail("aiGenerated 必须为 true 或 false，不能加引号");
         const inBlog = kind === "blog" || data.blog === true;
         if (inBlog) {
           const shelf = shelves.find(({ id }) => id === data.category);
@@ -126,7 +128,7 @@ export function readContent(root = process.cwd()) {
           title: data.title,
           summary: data.summary,
           path: "/" + relative,
-          icon: data.icon || "📝",
+          aiGenerated: data.aiGenerated === true,
           tags: data.tags || [],
           category: data.category,
           publishedAt,
@@ -191,7 +193,7 @@ export function readContent(root = process.cwd()) {
       if (!versions.length) continue;
       const base = translations.zh || translations.en;
       for (const version of versions)
-        for (const key of ["category", "publishedAt", "updatedAt", "inBlog"])
+        for (const key of ["category", "publishedAt", "updatedAt", "inBlog", "aiGenerated"])
           if (version[key] !== base[key])
             throw Error(`content/${kind}/${id}: 各语言版本的 ${key} 必须一致`);
       result[kind].push({ ...base, translations });

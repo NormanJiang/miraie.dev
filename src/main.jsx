@@ -9,7 +9,10 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import GlobalSearch from "./GlobalSearch";
 import ContactDialog, { ContactIcon } from "./ContactDialog";
 import SocialIcon from "./SocialIcon";
-import { ProjectCards, ProjectList, ProjectResults } from "./Projects";
+import { ProjectArt, ProjectCards, ProjectList, ProjectResults } from "./Projects";
+import ArticleMeta from "./ArticleMeta";
+import { albums } from "../content/albums";
+import { AlbumIndex, AlbumPage } from "./Albums";
 import portrait from "../Anna Yanami’s Winking Paper Portrait.png";
 import { initialLanguage } from "./language.js";
 
@@ -17,6 +20,7 @@ const nav = [
   ["home", "🏠", "Home"],
   ["blog", "💻", "Blog"],
   ["projects", "🛠️", "Projects"],
+  ["albums", "📷", "Albums"],
   ["about", "💾", "About me"],
 ];
 function saved(key, fallback) {
@@ -160,6 +164,7 @@ function App() {
       getComputedStyle(root).getPropertyValue("--bg").trim();
   }, [theme]);
   const [page = "home", tag, detail] = route.split("/").filter(Boolean);
+  const album = page === "albums" && albums.find(({ id }) => id === tag);
   const article =
     page === "post"
       ? posts.find(({ id }) => id === tag)
@@ -176,6 +181,8 @@ function App() {
   if (page === "home") pageTitle = profile.brand;
   else if (page === "resume") pageTitle = t("Resume");
   else if (article) pageTitle = article.title;
+  else if (page === "albums" && tag)
+    pageTitle = album ? album.title[language] : t("Page not found.");
   else if (page === "projects" && tag)
     pageTitle = t(category?.name || "Page not found.");
   const title = `${pageTitle} · ${t("Digital Garden")}`;
@@ -211,6 +218,7 @@ function App() {
     return [
       post.title,
       post.summary,
+      post.aiGenerated ? t("AI generated") : "",
       post.id.replaceAll("-", " "),
       ...post.tags,
       ...post.tags.map((name) => t(name)),
@@ -221,21 +229,14 @@ function App() {
       <div className="post-list">
         {items.map((p) => (
           <a className="post-row" href={`#/post/${p.id}`} key={p.id}>
-            <span className="post-icon" aria-hidden="true">{p.icon}</span>
+            <span className="post-icon">
+              <ProjectArt category={p.category} />
+            </span>
             <span className="post-info">
               <strong lang={p.language === "zh" ? "zh-CN" : p.language}>
                 {p.title}
               </strong>
-              <time dateTime={p.publishedAt}>
-                {new Date(p.publishedAt + "T12:00:00").toLocaleDateString(
-                  languages.find((item) => item.code === language).locale,
-                  {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  },
-                )}
-              </time>
+              <ArticleMeta article={p} language={language} t={t} />
             </span>
             <span className="tags">
               {p.tags.map((name) => (
@@ -437,6 +438,10 @@ function App() {
         />
       </section>
     );
+  else if (page === "albums" && !tag)
+    content = <AlbumIndex language={language} t={t} />;
+  else if (album)
+    content = <AlbumPage key={album.id} album={album} language={language} t={t} />;
   else if (page === "resume")
     content = (
       <section className="page prose resume-page">
@@ -527,9 +532,7 @@ function App() {
         >
           ← {t(category ? category.name : "All Posts")}
         </a>
-        <div className="article-meta">
-          <time dateTime={article.publishedAt}>{article.publishedAt}</time>
-        </div>
+        <ArticleMeta article={article} t={t} />
         <h1 lang={lang}>{article.title}</h1>
         <p className="subtitle" lang={lang}>
           {article.summary}
@@ -623,7 +626,6 @@ function App() {
           {t("sidebarGreeting")}
           {language === "en" && " "}
           <a href="#/about">{profile.name}</a>
-          {language === "en" ? "." : "。"}
           <br />
           {t("Welcome to my digital garden.")}
           <br />

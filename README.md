@@ -37,6 +37,12 @@ npm.cmd run build
 
 `dist/` 是构建好的静态网站，可以上传到静态托管服务。使用 hash 路由，不需要服务端路由重写。
 
+## 推送更新
+
+双击根目录的 `git-update.bat`，脚本会执行 `git add .`、`git commit -m "update"` 和 `git push`。运行前请确认项目中所有未被忽略的改动都可以公开，包括新增和删除的文件。推送到 `main` 后，GitHub Actions 会自动构建并部署网站。
+
+任一步骤报错时脚本会停止。如果上次已经提交但推送失败，解决问题后可以再次双击。没有新改动时脚本会跳过提交，直接重试推送。
+
 ## 修改内容
 
 - `src/data.js` 保存个人资料、社交链接、博客分类和项目板块。
@@ -47,6 +53,12 @@ npm.cmd run build
 - `public/favicon.svg` 是左上角的品牌图标和浏览器标签页共用的软盘图标。
 
 每篇文章在 `content/blog/` 或 `content/projects/` 里有一个文件夹，可放 `zh.md` 和 `en.md`。项目原稿加上 `blog: true` 和有序的 `tags` 即可同步到博客。主标签「语言学习」对应 `language-learning`，「MMD」对应 `models-mmd`。当前四篇文章都在 `content/projects/` 维护。
+
+## 相册
+
+在 [content/albums.js](content/albums.js) 里改相册名称、封面、照片顺序和中英文图注。每个 `photo` 依次填写照片编号、中文图注和英文图注。每行放 1 至 3 张照片，手机上按同样顺序排成单列。全站搜索支持相册名称和图注。
+
+相册入口为 `#/albums`。网页图片放在 `public/images/albums/相册ID/`，每张照片保留原构图，分别导出为宽 660、1200、2160 像素的 WebP，例如 `0013-660.webp`。原片留在站外。运行 `npm.cmd run check:content` 可以检查照片编号、图注和文件是否齐全。
 
 ## 已实现
 

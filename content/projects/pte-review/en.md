@@ -5,7 +5,7 @@ summary: >-
   note-taking, writing checks, and time management.
 category: language-learning
 blog: true
-icon: "🎙️"
+aiGenerated: true
 tags: ["语言学习", "英语"]
 cover: /images/projects/pte-cover.png
 coverAlt: "Pearson PTE logo"

@@ -4,7 +4,7 @@ summary: "STAY TONIGHT 顺利上线！回顾一下工作流"
 category: models-mmd
 publishedAt: "2026-12-30"
 blog: true
-icon: "🎬"
+aiGenerated: true
 tags: ["MMD", "原神"]
 cover: "Furina_mmd_cover.png"
 coverAlt: "芙宁娜在欧庇克莱歌剧院的舞台上向两侧摊开双手"
